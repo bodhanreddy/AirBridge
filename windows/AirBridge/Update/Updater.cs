@@ -20,7 +20,7 @@ namespace AirBridge.Update
         public enum Phase { None, Ready, Loading, Installing, Failed }
         public sealed record State(Phase Phase, Release? Release = null, double Part = 0, string Why = "");
 
-        private const string Home = "https://raw.githubusercontent.com/ShazanZaidii/AirBridge/updates/";
+        private const string Home = "https://raw.githubusercontent.com/bodhanreddy/AirBridge/updates/";
         private static readonly string Folder = Path.Combine(Log.Dir, "Update");
         private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
         private static Timer? _daily;

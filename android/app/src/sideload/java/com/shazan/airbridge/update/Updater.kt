@@ -42,7 +42,7 @@ object Updater {
 
     private const val TAG = "AirBridge.Update"
     private const val PREF = "UPDATE_CHECK"
-    private const val HOME = "https://raw.githubusercontent.com/ShazanZaidii/AirBridge/updates/"
+    private const val HOME = "https://raw.githubusercontent.com/bodhanreddy/AirBridge/updates/"
     private val ctx get() = ConnectionHub.app
     private val prefs get() = ctx.getSharedPreferences("AirBridgePrefs", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
