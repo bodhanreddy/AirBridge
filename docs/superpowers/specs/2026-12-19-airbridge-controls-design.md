@@ -12,8 +12,8 @@ The UI should then be easier to live with.
 
 1. **Stop and Quit.** Android gets a real Stop (notification action and a Settings row). Windows gets a right-click tray
    menu with Pause/Resume and Quit.
-2. **Per-device "allow files".** A paired device can be allowed or refused as a source of files, from the device's own
-   menu on each platform.
+2. **Per-device "allow files".** Files can be turned off for a paired device, in both directions (nothing is accepted
+   from it, nothing is sent to it), from the device's own menu on each platform.
 3. **In-app Send on Android.** A Send button on each connected device card, so sending no longer depends on finding the
    system Share sheet.
 4. **Pairing hardening.** A "pair with QR only" option on the Windows host that refuses 6-digit confirm pairing.
