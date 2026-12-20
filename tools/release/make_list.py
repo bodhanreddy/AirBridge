@@ -5,9 +5,8 @@ import hashlib, json, os, sys
 
 BASE = "https://github.com/ShazanZaidii/AirBridge/releases/download/v{}/"
 FILES = {
-    "android": "AirBridge-Android.apk", "macos": "AirBridge-macOS.dmg",
+    "android": "AirBridge-Android.apk",
     "windows-x64": "AirBridge-Windows-x64.exe", "windows-arm64": "AirBridge-Windows-ARM64.exe",
-    "linux-x86_64": "AirBridge-Linux-x86_64.AppImage", "linux-aarch64": "AirBridge-Linux-aarch64.AppImage",
 }
 version, folder, notes = sys.argv[1:4]
 files = {}

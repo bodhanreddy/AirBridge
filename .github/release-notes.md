@@ -1,7 +1,7 @@
 # AirBridge v3.6.1: a quieter Android app, and setup that keeps up with you
 
-AirBridge v3.6.1 changes only the Android app. Windows, macOS, Linux and iPhone are the same as in 3.6.0: if you already have
-3.6 there, those apps won't ask you to update.
+AirBridge v3.6.1 changes only the Android app. Windows is the same as in 3.6.0: if you already have
+3.6 there, that app won't ask you to update.
 
 **On Android 3.5 or 3.6? AirBridge offers this one by itself, one tap and it's done.** Coming from something older, install it
 over the one you have.
@@ -10,9 +10,6 @@ over the one you have.
 |---|---|
 | **Android** | [AirBridge-Android.apk](https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Android.apk) |
 | **Windows** | [AirBridge-Windows-x64.exe](https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Windows-x64.exe) · Snapdragon: [ARM64](https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Windows-ARM64.exe) |
-| **Mac** | [AirBridge-macOS.dmg](https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-macOS.dmg) |
-| **Linux** | [x86_64](https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Linux-x86_64.AppImage) · [ARM64](https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Linux-aarch64.AppImage) |
-| **iPhone** (sideload) | [AirBridge-iOS-unsigned.ipa](https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-iOS-unsigned.ipa) |
 
 ## New on Android
 

@@ -1,6 +1,7 @@
-# Builds and tests the Android APK and the Windows exe of this fork. Nothing is published and no upstream secrets are used.
+# Builds and tests the Android APK and the Windows exe of this fork. No upstream secrets are used.
 # Runs on every push to main or a claude/** branch, and by hand: Actions > Fork build > Run workflow.
 # The files are in the run's "Artifacts": android (AirBridge-Android.apk) and windows (AirBridge-Windows-x64.exe, -ARM64.exe).
+# A green run of main also publishes them as a release (build-<run number>) and points the README's download links at it.
 # How the APK is signed, and why: docs/fork-builds.md.
 name: Fork build
 
@@ -20,6 +21,8 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      new_key: ${{ steps.sign.outputs.new_key }} # "true" when this APK is signed with a key the phone has not seen
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -40,6 +43,7 @@ jobs:
           path: fork-key.jks
           key: fork-android-key-v1
       - name: Sign
+        id: sign
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -58,6 +62,7 @@ jobs:
               keytool -genkeypair -keystore fork-key.jks -alias fork -keyalg RSA -keysize 2048 -validity 10000 \
                 -storepass android -keypass android -dname "CN=AirBridge fork"
               echo "::warning::A new signing key was made because the saved one was gone. Uninstall the AirBridge on the phone before installing this APK, and pair again."
+              echo "new_key=true" >> "$GITHUB_OUTPUT"
             fi
             export SP=android KP=android ALIAS=fork
           fi
@@ -105,3 +110,66 @@ jobs:
           [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $b.Size); New-Item -ItemType Directory out | Out-Null; $m.Save("$PWD\out\windows.png")
       - uses: actions/upload-artifact@v4
         with: { name: picture-windows, path: out/, retention-days: 14 }
+
+  release:
+    # A green build of main becomes a release, and the README's download links follow it. It needs all three jobs above, so
+    # nothing goes out from a build whose tests failed or whose exe does not start.
+    needs: [android, windows, windows-starts]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: fork-release
+      cancel-in-progress: false
+    env:
+      TAG: build-${{ github.run_number }}
+      SHA: ${{ github.sha }}
+      NEW_KEY: ${{ needs.android.outputs.new_key }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { name: android, path: dl }
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: dl }
+      - name: Publish the release
+        run: |
+          set -euo pipefail
+          for f in AirBridge-Android.apk AirBridge-Windows-x64.exe AirBridge-Windows-ARM64.exe; do
+            [ -f "dl/$f" ] || { echo "::error::$f is missing from this build"; exit 1; }
+          done
+          (cd dl && sha256sum AirBridge-* > SHA256SUMS.txt)
+          SUBJECT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.commit.message | split("\n")[0]')
+          {
+            echo "Build #$GITHUB_RUN_NUMBER of \`main\`, commit [\`${SHA:0:7}\`](https://github.com/$GITHUB_REPOSITORY/commit/$SHA): $SUBJECT"
+            echo
+            echo "Built by GitHub Actions. The Android unit tests and the Windows test projects passed, and the Windows exe started on a Windows runner. The APK has not been run on a phone."
+            if [ "$NEW_KEY" = true ]; then
+              echo
+              echo "**This APK is signed with a new key**, because the saved one was gone. Android will not update the app over the old one: uninstall AirBridge on the phone, install this APK and pair again. More in docs/fork-builds.md."
+            fi
+            echo
+            echo "<details><summary>Checksums (SHA-256)</summary>"; echo; echo '```'; cat dl/SHA256SUMS.txt; echo '```'; echo "</details>"
+          } > notes.md
+          FILES="dl/AirBridge-Android.apk dl/AirBridge-Windows-x64.exe dl/AirBridge-Windows-ARM64.exe dl/SHA256SUMS.txt"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # A re-run of the same run: replace what is there.
+            gh release upload "$TAG" $FILES --clobber
+            gh release edit "$TAG" --notes-file notes.md --latest
+          else
+            gh release create "$TAG" $FILES --target "$SHA" --title "AirBridge fork build #$GITHUB_RUN_NUMBER" --notes-file notes.md --latest
+          fi
+      - name: Point the README at it
+        # The release is out by now; a README that could not be pushed (a protected main, say) is a red step, not a lost build.
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 tools/release/update_readme_links.py "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_RUN_NUMBER" "$SHA" "$(date -u +%F)"
+          if git diff --quiet README.md; then echo "The README already points at $TAG"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "README: download links for build #$GITHUB_RUN_NUMBER [skip ci]" README.md
+          git push origin HEAD:main || { git pull -q --rebase origin main && git push origin HEAD:main; }
