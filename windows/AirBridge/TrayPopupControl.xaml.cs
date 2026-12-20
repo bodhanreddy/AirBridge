@@ -345,6 +345,10 @@ namespace AirBridge
             if (peer != null && (PhoneMirrorHub.CanMirror(peer) || PhoneMirrorHub.CanShowScreen(peer)))
                 Add(PhoneMirrorHub.IsComputer(peer) ? Words.T("Show Screen") : Words.T("Mirror Screen"), () => { ClosePopup(); PhoneMirrorWindows.Show(peer); });
             if (peer != null) Add(Words.T("Send Files…"), PickFiles);
+            // Files with this device, both directions: nothing is accepted from it and nothing is sent to it while off.
+            var files = new MenuItem { Header = Words.T("Allow files with this device"), IsCheckable = true, IsChecked = PeerFiles.Allows(App.Peers?.Store.Get(p.Id)) };
+            files.Click += (_, _) => App.Peers?.Store.Update(p.Id, r => r.AllowFiles = files.IsChecked);
+            menu.Items.Add(files);
             // Pro mirroring (8.9) for phones: set it up, or turn it on/off and forget it.
             if (peer is { Platform: "android" } || (!p.Connected && Phone.ProMirror.Get(p.Id) != null))
             {

@@ -75,7 +75,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - name: Test
-        run: for t in Input Mirror Link Clip Phone Drop; do echo "== $t"; dotnet run --project windows/AirBridge.${t}Tests -c Release || exit 1; done
+        run: for t in Input Mirror Link Clip Phone Drop Peers; do echo "== $t"; dotnet run --project windows/AirBridge.${t}Tests -c Release || exit 1; done
       - name: Build
         run: windows/tools/build_release_exe.sh "$PWD/dist" && mkdir out && mv dist/AirBridge-Windows-*.exe out/
       - uses: actions/upload-artifact@v4

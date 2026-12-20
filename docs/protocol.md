@@ -390,7 +390,7 @@ Streaming, chunked, with receiver-driven flow control. Never read a whole file i
 ```json
 S→R {"t":"xfer_offer","id":7,"files":[{"i":0,"name":"IMG_0001.jpg","size":3145728,"mime":"image/jpeg"}],"total":3145728}
 R→S {"t":"xfer_accept","id":7,"window":8388608}
-R→S {"t":"xfer_reject","id":7,"reason":"busy|disk|user"}
+R→S {"t":"xfer_reject","id":7,"reason":"busy|disk|user|denied"}
 R→S {"t":"xfer_ack","id":7,"received":1048576}
 S→R {"t":"xfer_done","id":7}
 R→S {"t":"xfer_complete","id":7,"ok":true,"saved":["IMG_0001.jpg"]}
@@ -405,6 +405,7 @@ any {"t":"xfer_cancel","id":7,"dir":"out","reason":"user|error|disconnect"}
   (there is no `ok:false`).
 - `files[].i` is the file index, 0-based, in send order. `size` in bytes (may be 0).
 - Paired devices **auto-accept** by default. (A future "ask first" setting may `xfer_reject` with `user`.)
+- A receiver that has turned files off for the sender rejects with `denied`; a sender that doesn't know the reason shows a generic "rejected".
 - `xfer_ack.received` is the cumulative number of payload bytes received across all files of the transfer.
   The receiver sends it at least every **1 MiB** and after the last byte of each file.
 - **Files give way.** `xfer_offer.ack` (optional, bytes) asks for an ack at least that often; a receiver that does so answers with
