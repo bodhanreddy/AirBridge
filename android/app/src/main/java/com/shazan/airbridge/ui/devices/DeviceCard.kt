@@ -1,5 +1,7 @@
 package com.shazan.airbridge.ui.devices
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -25,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,6 +41,7 @@ import com.shazan.airbridge.connection.DisconnectBy
 import com.shazan.airbridge.connection.PeerStatus
 import com.shazan.airbridge.connection.pairing.PairedPeer
 import com.shazan.airbridge.control.trackpad.TrackpadActivity
+import com.shazan.airbridge.share.SendFiles
 import com.shazan.airbridge.ui.Screen
 import com.shazan.airbridge.ui.theme.AbCard
 import com.shazan.airbridge.ui.theme.AbTheme
@@ -125,16 +130,38 @@ internal fun DeviceCard(
         // needs it to advertise mirror_source as well (its user then allows each session there).
         val phone = peer.plat == "android"
         val drivable = desktop || (phone && com.shazan.airbridge.connection.session.Protocol.CAP_TARGET in caps)
+        // Send files from here, without the Share sheet: only to a connected device that takes files and is allowed to.
+        val ctx = LocalContext.current
+        val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) {
+                try { SendFiles.send(ctx, peer.id, uris) }
+                catch (_: SecurityException) { android.widget.Toast.makeText(ctx, R.string.sh_cant_read_files, android.widget.Toast.LENGTH_SHORT).show() }
+            }
+        }
+        val canSend = status == PeerStatus.CONNECTED && SendFiles.canReceive(caps) && peer.allowFiles
         if (status == PeerStatus.CONNECTED && !controllingYou && drivable) {
             Row(
                 Modifier.fillMaxWidth().padding(start = Dimens.md, end = Dimens.md, bottom = Dimens.md),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.sm),
             ) {
+                if (canSend) CardAction(stringResource(R.string.ctl_send_files), Icons.AutoMirrored.Outlined.Send, Modifier.weight(1f)) { pickFiles.launch(arrayOf("*/*")) }
                 for (m in TrackpadActivity.Mode.entries) {
                     if (phone && m == TrackpadActivity.Mode.Screen && "mirror_source" !in caps) continue
                     CardAction(stringResource(m.labelRes), m.icon, Modifier.weight(1f)) { onTrackpad(m) }
                 }
             }
+        } else if (canSend) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = Dimens.md, end = Dimens.md, bottom = Dimens.md),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.sm),
+            ) {
+                CardAction(stringResource(R.string.ctl_send_files), Icons.AutoMirrored.Outlined.Send, Modifier.weight(1f)) { pickFiles.launch(arrayOf("*/*")) }
+            }
+            if (phone && !controllingYou) Text(
+                stringResource(R.string.to_control_phone, peer.name),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = Dimens.md, end = Dimens.md, bottom = Dimens.md),
+            )
         } else if (status == PeerStatus.CONNECTED && phone && !controllingYou) {
             Text(
                 stringResource(R.string.to_control_phone, peer.name),

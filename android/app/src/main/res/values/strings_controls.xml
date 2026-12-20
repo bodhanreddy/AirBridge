@@ -11,4 +11,5 @@
     <string name="ctl_files_allow">Allow files</string>
     <string name="xf_files_off">Files are turned off for %1$s. Allow them from its menu on the Devices screen.</string>
     <string name="xf_denied">%1$s doesn\'t accept files from this phone</string>
+    <string name="ctl_send_files">Send files</string>
 </resources>
