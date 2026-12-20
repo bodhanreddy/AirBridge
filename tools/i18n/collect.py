@@ -24,28 +24,15 @@ def main():
         if re.search(r'[A-Za-z]{2}|\{0\} ?[hmsd]\b', t): used.setdefault(norm(t), t)
     for pat, files in (
         (r'Words\.T\(\s*' + STR, glob.glob('windows/AirBridge/**/*.cs', recursive=True)),
-        (r'\btr\(\s*' + STR, [f for d in ('macOS/AirBridge', 'macOS/Widgets', 'iOS') for f in glob.glob(d + '/**/*.swift', recursive=True)]),
-        (r'(?:\btr!\(|W\.t1?\()\s*' + STR, glob.glob('linux/crates/app/src/**/*.rs', recursive=True) + glob.glob('linux/crates/app/ui/*.slint'))):
+    ):
         for f in files:
             if '/obj/' in f or '/bin/' in f: continue
             for m in re.finditer(pat, io.open(f, encoding='utf-8-sig').read()): add(lit(m.group(1)))
     for t in web_texts(io.open(PAGE, encoding='utf-8').read()): add(t)
-    # Texts iOS and macOS look up by themselves (permission questions, Siri, the Services menu): build.py writes them as .strings files.
-    for t in json.load(io.open('i18n/apple.json', encoding='utf-8')).values():
-        for v in t.values(): add(v)
     for f in glob.glob('windows/AirBridge/**/*.xaml', recursive=True):
         for m in re.finditer(r"\{w:T '((?:[^'\\]|\\.)*)'\}", io.open(f, encoding='utf-8-sig').read()): add(unescape(m.group(1)).replace("\\'", "'").replace('\\\\', '\\'))
-    # Lists looked up later: the Mac's filter names, the Linux tips, guide and screen time line, and what its other crates say.
+    # Looked up later, by name: the filter names.
     for t in ('Starts With', 'Ends With', 'Contains'): add(t)
-    for f in ('tips', 'setup', 'screentime', 'words'):
-        s = io.open(f'linux/crates/app/src/{f}.rs', encoding='utf-8').read()
-        if f == 'tips': s = s[s.index('const TOPICS'):s.index('fn keys(')]
-        if f == 'words': s = s[s.index('const SAID'):s.index('/// Such a message')]
-        s = s[:s.find('#[cfg(test)]')] if '#[cfg(test)]' in s else s
-        for l in s.split('\n'):
-            if l.strip().startswith('//') or (f == 'screentime' and '=> "' not in l): continue
-            for k in re.findall(STR, l):
-                if re.search(r'[a-z]{2}', k) and not re.fullmatch(r"[\w⌘⌥⌫←↑↓|/ −+]*(Ctrl|Super|Esc|Alt|Shift|esc|tab|space|right⌘|Vol|F1)[\w⌘⌥⌫←↑↓|/ −+]*", k): add(lit(k))
     used = {k: v for k, v in used.items() if k}
     json.dump(sorted(used.values(), key=str.lower), io.open('i18n/keys.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     for f in sorted(glob.glob('i18n/??.json')):

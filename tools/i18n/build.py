@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts i18n/*.json where the four apps and AirWeb's page read them: tools/i18n/build.py
+"""Puts i18n/*.json where the Windows app and AirWeb's page read them: tools/i18n/build.py
 
 A text is looked up without its capitals, its last dot or dots, and with "this PC", "this Mac" and "this iPhone" as "this computer",
 so one translation serves them all. The word for the device in the translation is the one of the system it is shown on."""
@@ -39,7 +39,7 @@ def here(lang, k, t, device):
     if lang == 'es': t = re.sub(r'\b([Ee])ste (?=PC|Mac)', r'\1sta ', re.sub(r'\b([Ee])sta (?=iPhone)', r'\1ste ', t))
     if lang == 'ru': t = re.sub(r'(?<![A-Za-z])PC(?![A-Za-z])', 'ПК', t)
     return t
-for out, device in (('windows/AirBridge/Words.json', 'PC'), ('macOS/Widgets/Shared/Language/Words.json', 'Mac'), ('iOS/Common/Language/Words.json', 'iPhone'), ('linux/crates/app/assets/words.json', 'PC')):
+for out, device in (('windows/AirBridge/Words.json', 'PC'),):
     all_ = {l: {norm(k): glue(l, here(l, k, t, device)) for k, t in d.items()} for l, d in lists.items()}
     json.dump(all_, io.open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 
@@ -61,23 +61,6 @@ page = io.open(PAGE, encoding='utf-8').read(); texts = web_texts(page)
 words = {'en': texts, **{l: [shown(l, k) or 0 for k in texts] for l in lists}}
 line = '  var WORDS = ' + json.dumps(words, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
 page, n = re.subn(r'(?m)^  var WORDS = \{.*\};$', lambda _: line, page); assert n == 1
-for out in (PAGE, 'iOS/AirBridge/Features/AirWeb/airweb.html', 'macOS/AirBridge/AirWeb/airweb.html', 'linux/crates/app/assets/airweb.html', 'windows/AirBridge/AirWeb/airweb.html'):
+for out in (PAGE, 'windows/AirBridge/AirWeb/airweb.html'):
     io.open(out, 'w', encoding='utf-8', newline='').write(page)
 print('AirWeb', len(texts), 'texts,', {l: w.count(0) for l, w in words.items() if w.count(0)} or 'none missing')
-
-# What iOS and macOS look up by themselves, in the system's language: permission questions, Siri, the Services menu.
-apple = json.load(io.open('i18n/apple.json', encoding='utf-8'))
-def strings(folder, name, device, *parts):
-    for l in ['en', *lists]:
-        os.makedirs(f'{folder}/{l}.lproj', exist_ok=True)
-        with io.open(f'{folder}/{l}.lproj/{name}.strings', 'w', encoding='utf-8') as f:
-            for k, english in sorted((k, v) for p in parts for k, v in apple[p].items()):
-                t = english if l == 'en' else shown(l, english, device) or english
-                f.write(f'{json.dumps(k, ensure_ascii=False)} = {json.dumps(t, ensure_ascii=False)};\n')
-strings('macOS/AirBridge', 'InfoPlist', 'Mac', 'mac')
-strings('macOS/AirBridge', 'ServicesMenu', 'Mac', 'macServices')
-strings('macOS/Widgets/OurWidgets', 'Localizable', 'Mac', 'macWidget')
-strings('iOS/AirBridge', 'InfoPlist', 'iPhone', 'iphone')
-strings('iOS/AirBridge', 'Localizable', 'iPhone', 'iphoneIntents')
-strings('iOS/AirBridge', 'AppShortcuts', 'iPhone', 'siri')
-strings('iOS/Widgets', 'Localizable', 'iPhone', 'iphoneIntents')
