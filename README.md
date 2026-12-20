@@ -16,8 +16,12 @@ Everything goes over your own Wi-Fi. There's no account, no cloud, and nothing i
 ## Download
 
 <!-- download-links:start -->
-The first build shows up here after the next green run of `main`. Until then, look under
-[Releases](https://github.com/bodhanreddy/AirBridge/releases).
+**Latest build: #14**, 2026-12-20, commit [`139d855`](https://github.com/bodhanreddy/AirBridge/commit/139d8554014585a69abb62a87076a47ce14a1ce1), [release page](https://github.com/bodhanreddy/AirBridge/releases/tag/build-14). Older builds are under [Releases](https://github.com/bodhanreddy/AirBridge/releases).
+
+| | | First time you open it |
+|---|---|---|
+| **Android** | [APK](https://github.com/bodhanreddy/AirBridge/releases/download/build-14/AirBridge-Android.apk) | Allow installs from your browser if it asks. If Play Protect blocks it, see below |
+| **Windows** | [Installer](https://github.com/bodhanreddy/AirBridge/releases/download/build-14/AirBridge-Windows-x64.exe) ([ARM](https://github.com/bodhanreddy/AirBridge/releases/download/build-14/AirBridge-Windows-ARM64.exe)) | If Windows warns you: More info › Run anyway |
 <!-- download-links:end -->
 
 You need Android 8 or newer, or Windows 10 or newer. Windows warns you because the exe isn't signed with a paid certificate.
