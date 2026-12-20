@@ -86,7 +86,9 @@ namespace AirBridge
 
             _trayIcon = new TaskbarIcon { ToolTipText = "AirBridge" };
             _trayIcon.TrayLeftMouseUp += (_, _) => TrayPopupWindow.Toggle();
-            _trayIcon.TrayRightMouseUp += (_, _) => TrayPopupWindow.Toggle();
+            // Right-click: Pause / Resume and Quit. Rebuilt on each open so the first item follows the current state.
+            _trayIcon.ContextMenu = BuildTrayMenu();
+            _trayIcon.TrayContextMenuOpen += (_, _) => _trayIcon.ContextMenu = BuildTrayMenu();
             _trayIcon.TrayMouseDoubleClick += (_, _) => { TrayPopupWindow.CloseIfOpen(); ShowMainWindow(); };
             try
             {
@@ -233,6 +235,31 @@ namespace AirBridge
                 Log.Error("Unobserved task exception", e.Exception);
                 e.SetObserved();
             };
+        }
+
+        private System.Windows.Controls.ContextMenu BuildTrayMenu()
+        {
+            var menu = new System.Windows.Controls.ContextMenu();
+            bool paused = Peers?.IsPaused == true;
+            var pause = new System.Windows.Controls.MenuItem { Header = Words.T(paused ? "Resume AirBridge" : "Pause AirBridge") };
+            pause.Click += (_, _) => TogglePause();
+            var quit = new System.Windows.Controls.MenuItem { Header = Words.T("Quit AirBridge") };
+            quit.Click += (_, _) => Shutdown();
+            menu.Items.Add(pause);
+            menu.Items.Add(new System.Windows.Controls.Separator());
+            menu.Items.Add(quit);
+            return menu;
+        }
+
+        /// <summary>Pause ends every connection and stops listening, advertising and AirWeb; the app (and its single-instance lock) stays.</summary>
+        private static void TogglePause()
+        {
+            var peers = Peers;
+            if (peers == null) return;
+            TrayPopupWindow.CloseIfOpen();
+            if (peers.IsPaused) { Task.Run(peers.Resume); return; }
+            try { AirBridge.AirWeb.AirWebHost.Stop(); } catch { }
+            Task.Run(peers.Pause); // closing sessions can take a moment; keep the menu thread free
         }
 
         protected override void OnExit(ExitEventArgs e)

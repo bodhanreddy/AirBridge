@@ -50,6 +50,7 @@ namespace AirBridge.Net
         private volatile IPAddress? _bestAddress;
         private (int W, int H) _screen;
         private bool _started;
+        private volatile bool _paused;
 
         /// <summary>Raised on any thread when anything the UI shows may have changed.</summary>
         public event Action? StateChanged;
@@ -150,6 +151,7 @@ namespace AirBridge.Net
 
         private void OnNetworkChanged()
         {
+            if (_paused) return; // Paused: a network change must not bring discovery or dialling back.
             try
             {
                 _bestAddress = NetUtil.BestAddress();
@@ -160,6 +162,46 @@ namespace AirBridge.Net
                 RaiseState();
             }
             catch (Exception ex) { Log.Error("Network change handling failed", ex); }
+        }
+
+        /// <summary>True between <see cref="Pause"/> and <see cref="Resume"/>: AirBridge is running but silent.</summary>
+        public bool IsPaused => _paused;
+
+        /// <summary>
+        /// Goes silent without exiting: every connection closes, nothing listens or is advertised, and nothing dials.
+        /// The process (and so the single-instance lock) stays, so a second launch does not start another copy.
+        /// </summary>
+        public void Pause()
+        {
+            if (!_started || _paused) return;
+            _paused = true;
+            _serverRetry?.Dispose();
+            _serverRetry = null;
+            _client.StopAll();
+            Links.Shutdown();
+            foreach (var s in _all.Keys) s.Close(s.IsReady ? "shutdown" : null, terminal: true);
+            try { Task.WhenAll(_all.Values).Wait(1500); } catch { }
+            _server.Stop();
+            Discovery.Pause();
+            Log.Info("Paused by the user");
+            RaiseState();
+        }
+
+        /// <summary>Undoes <see cref="Pause"/>.</summary>
+        public void Resume()
+        {
+            if (!_started || !_paused) return;
+            if (!_server.Start())
+            {
+                Log.Error("All ports 47632-47641 are busy; retrying every 30 s");
+                App.Notify("AirBridge", Words.T("Could not open a network port (47632-47641 busy). Retrying…"));
+                _serverRetry = new Timer(_ => RetryServer(), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+            }
+            _paused = false;
+            Discovery.Resume(_server.IsListening ? _server.Port : 0);
+            foreach (var p in Store.All().Where(p => p.Dial)) _client.EnsureLoop(p.Id);
+            Log.Info("Resumed by the user");
+            RaiseState();
         }
 
         public void Stop()

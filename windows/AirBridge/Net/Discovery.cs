@@ -41,6 +41,7 @@ namespace AirBridge.Net
         private Timer? _queryTimer;
         private int _port;
         private int _queryRound;
+        private volatile bool _paused;
         // Hosts found by a network scan (no multicast needed), and where each mDNS answer came from.
         private readonly Dictionary<string, DiscoveredHost> _swept = new();
         private readonly Dictionary<string, IPAddress> _sourceOf = new();                 // instance key -> sender of its answer
@@ -57,8 +58,46 @@ namespace AirBridge.Net
         {
             _port = advertisePort;
             Restart();
-            // Ask often at first (the first answers decide whether a phone shows up in the list at all), then settle down.
+            StartQueryTimer();
+        }
+
+        // Ask often at first (the first answers decide whether a phone shows up in the list at all), then settle down.
+        private void StartQueryTimer()
+        {
+            _queryRound = 0;
             _queryTimer = new Timer(_ => QueryRound(), null, TimeSpan.FromSeconds(1), Timeout.InfiniteTimeSpan);
+        }
+
+        /// <summary>
+        /// Pause AirBridge: say goodbye, stop advertising and querying, forget what was found. Unlike <see cref="Dispose"/>
+        /// this can be undone with <see cref="Resume"/>. While paused, <see cref="Restart"/>, <see cref="Boost"/> and
+        /// <see cref="AddSwept"/> do nothing, so a network change or a scan cannot bring discovery back.
+        /// </summary>
+        public void Pause()
+        {
+            _paused = true;
+            var timer = _queryTimer;
+            _queryTimer = null;
+            try { timer?.Dispose(); } catch { }
+            lock (_restartGate)
+            {
+                MulticastService? m;
+                ServiceDiscovery? sd;
+                lock (_gate) { m = _mdns; sd = _sd; _mdns = null; _sd = null; }
+                Shutdown(sd, m, goodbye: true);
+            }
+            lock (_gate) { _instances.Clear(); _hostAddrs.Clear(); _lastAddrQuery.Clear(); _sourceOf.Clear(); _swept.Clear(); }
+            Changed?.Invoke();
+        }
+
+        /// <summary>Undoes <see cref="Pause"/>: advertises on <paramref name="advertisePort"/> (0 = browse only) and queries again.</summary>
+        public void Resume(int advertisePort)
+        {
+            if (!_paused) return;
+            _port = advertisePort;
+            _paused = false;
+            Restart();
+            StartQueryTimer();
         }
 
         /// <summary>Starts advertising on a (new) port.</summary>
@@ -73,6 +112,7 @@ namespace AirBridge.Net
         {
             lock (_restartGate)
             {
+                if (_paused) return;
                 MulticastService? oldMdns;
                 ServiceDiscovery? oldSd;
                 lock (_gate) { oldMdns = _mdns; oldSd = _sd; _mdns = null; _sd = null; }
@@ -114,6 +154,7 @@ namespace AirBridge.Net
         /// <summary>The network changed or the connect window opened: ask quickly again for a while.</summary>
         public void Boost()
         {
+            if (_paused) return;
             _queryRound = 0;
             try { _queryTimer?.Change(TimeSpan.FromMilliseconds(300), Timeout.InfiniteTimeSpan); } catch (ObjectDisposedException) { }
         }
@@ -121,6 +162,7 @@ namespace AirBridge.Net
         /// <summary>Adds devices a network scan found; they are listed until they have not been seen for a while.</summary>
         public void AddSwept(IEnumerable<DiscoveredHost> hosts)
         {
+            if (_paused) return;
             bool changed = false;
             lock (_gate)
                 foreach (var h in hosts)
