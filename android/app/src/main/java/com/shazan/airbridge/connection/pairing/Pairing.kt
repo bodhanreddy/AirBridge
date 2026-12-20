@@ -65,6 +65,8 @@ data class PairedPeer(
     val disconnectedBy: DisconnectBy? = null,
     /** The device's hardware fingerprint (`hello.hw`): the same physical device under an older install shares it. */
     val hw: String? = null,
+    /** Whether files may be received from and sent to this device. */
+    val allowFiles: Boolean = true,
 )
 
 /**
@@ -111,6 +113,7 @@ object PairStore : PauseStore {
         val j = JSONObject().put("name", name).put("plat", plat).put("via", via)
             .put("host", host ?: "").put("port", port).put("added", System.currentTimeMillis())
         if (!hw.isNullOrBlank()) j.put("hw", hw)
+        PeerFiles.carryOver(record(id), j) // pairing again must not switch files back on
         val wrapped = wrap(key)
         if (wrapped != null) j.put("kw", wrapped) else j.put("k", Protocol.b64(key))
         keyCache[id] = key
@@ -147,6 +150,17 @@ object PairStore : PauseStore {
         publish()
     }
 
+    fun allowsFiles(id: String): Boolean = get(id)?.allowFiles ?: true
+
+    @Synchronized
+    fun setAllowFiles(id: String, allow: Boolean) {
+        val j = record(id) ?: return
+        if (PeerFiles.parseAllow(j) == allow) return
+        PeerFiles.writeAllow(j, allow)
+        prefs.edit().putString(id, j.toString()).apply()
+        publish()
+    }
+
     private fun record(id: String): JSONObject? = prefs.getString(id, null)?.let { parseJson(it) }
 
     private fun publish() {
@@ -161,6 +175,7 @@ object PairStore : PauseStore {
                 lastPort = j.optInt("port", 0),
                 disconnectedBy = when (j.optString("pause")) { "self" -> DisconnectBy.SELF; "peer" -> DisconnectBy.PEER; else -> null },
                 hw = j.optString("hw").takeIf { it.isNotBlank() },
+                allowFiles = PeerFiles.parseAllow(j),
             ) to j.optLong("added")
         }.sortedBy { it.second }.map { it.first }
     }

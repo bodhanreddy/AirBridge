@@ -196,6 +196,7 @@ namespace AirBridge
             TalkRow.Visibility = Phone.PhoneSettings.ShowCalls && Phone.CallAudio.Supported ? Visibility.Visible : Visibility.Collapsed;
             StartupRow.Visibility = Startup.Supported ? Visibility.Visible : Visibility.Collapsed;
             if (Startup.Supported) StartupSwitch.IsChecked = Startup.Enabled;
+            QrOnlySwitch.IsChecked = NetSettings.QrOnlyPairing;
             GlassRow.Visibility = UiKit.GlassSupported ? Visibility.Visible : Visibility.Collapsed;
             GlassSwitch.IsChecked = UiSettings.Glass;
             CaptureKeysSwitch.IsChecked = UiSettings.CaptureKeyboard;
@@ -345,6 +346,10 @@ namespace AirBridge
             if (peer != null && (PhoneMirrorHub.CanMirror(peer) || PhoneMirrorHub.CanShowScreen(peer)))
                 Add(PhoneMirrorHub.IsComputer(peer) ? Words.T("Show Screen") : Words.T("Mirror Screen"), () => { ClosePopup(); PhoneMirrorWindows.Show(peer); });
             if (peer != null) Add(Words.T("Send Files…"), PickFiles);
+            // Files with this device, both directions: nothing is accepted from it and nothing is sent to it while off.
+            var files = new MenuItem { Header = Words.T("Allow files with this device"), IsCheckable = true, IsChecked = PeerFiles.Allows(App.Peers?.Store.Get(p.Id)) };
+            files.Click += (_, _) => App.Peers?.Store.Update(p.Id, r => r.AllowFiles = files.IsChecked);
+            menu.Items.Add(files);
             // Pro mirroring (8.9) for phones: set it up, or turn it on/off and forget it.
             if (peer is { Platform: "android" } || (!p.Connected && Phone.ProMirror.Get(p.Id) != null))
             {
@@ -635,6 +640,8 @@ namespace AirBridge
         private void ToggleGlass_Click(object sender, RoutedEventArgs e) => UiSettings.Glass = GlassSwitch.IsChecked == true;
         private void ToggleCaptureKeys_Click(object sender, RoutedEventArgs e) => UiSettings.CaptureKeyboard = CaptureKeysSwitch.IsChecked == true;
         private void ToggleHomeKeys_Click(object sender, RoutedEventArgs e) => UiSettings.ShortcutsLikeThisPc = HomeKeysSwitch.IsChecked == true;
+
+        private void ToggleQrOnly_Click(object sender, RoutedEventArgs e) => NetSettings.QrOnlyPairing = QrOnlySwitch.IsChecked == true;
 
         private void ToggleStartup_Click(object sender, RoutedEventArgs e)
         {

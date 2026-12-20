@@ -203,22 +203,6 @@ namespace AirBridge.Net
         }
     }
 
-    public sealed class PeerRecord
-    {
-        public string Id { get; set; } = "";
-        public string Name { get; set; } = "";
-        public string Plat { get; set; } = "";
-        /// <summary>K protected with DPAPI (CurrentUser), base64.</summary>
-        public string Key { get; set; } = "";
-        /// <summary>True if this peer is a host we dial (we paired with it as a client).</summary>
-        public bool Dial { get; set; }
-        public string? Addr { get; set; }
-        public int Port { get; set; }
-        public long PairedAt { get; set; }
-        /// <summary>The device's hardware fingerprint (<c>hello.hw</c>): the same physical device under an older install shares it.</summary>
-        public string? Hw { get; set; }
-    }
-
     /// <summary>Paired peers in %LOCALAPPDATA%\AirBridge\peers.json; keys protected with DPAPI.</summary>
     public sealed class PeerStore
     {
@@ -261,14 +245,7 @@ namespace AirBridge.Net
             lock (_gate)
             {
                 _peers.TryGetValue(id, out var old);
-                _peers[id] = new PeerRecord
-                {
-                    Id = id, Name = name, Plat = plat, Key = prot,
-                    Dial = dial || (old?.Dial ?? false),
-                    Addr = addr ?? old?.Addr, Port = port != 0 ? port : old?.Port ?? 0,
-                    PairedAt = Protocol.NowMs(),
-                    Hw = hw ?? old?.Hw,
-                };
+                _peers[id] = PeerRecord.Merge(old, id, name, plat, prot, dial, addr, port, Protocol.NowMs(), hw);
                 SaveLocked();
             }
             Changed?.Invoke();
@@ -309,9 +286,6 @@ namespace AirBridge.Net
             catch (Exception ex) { Log.Error("Failed to save peers.json", ex); }
         }
 
-        private static PeerRecord Clone(PeerRecord p) => new()
-        {
-            Id = p.Id, Name = p.Name, Plat = p.Plat, Key = p.Key, Dial = p.Dial, Addr = p.Addr, Port = p.Port, PairedAt = p.PairedAt, Hw = p.Hw,
-        };
+        private static PeerRecord Clone(PeerRecord p) => p.Clone();
     }
 }

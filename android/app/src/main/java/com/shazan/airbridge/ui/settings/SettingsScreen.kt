@@ -98,7 +98,7 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
         if (ok) {
             visible = true
             NearbyTransport.setVisible(true)
-            AirBridgeService.start(ctx)
+            AirBridgeService.startForUser(ctx)
         } else toast(ctx, ctx.getString(R.string.nearby_needed))
     }
 
@@ -156,6 +156,24 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
 
             SectionHeader(stringResource(R.string.this_phone))
             AbCard {
+                var stopped by remember(resumeTick) { mutableStateOf(com.shazan.airbridge.app.StopState.isStopped(ctx)) }
+                InfoRow(
+                    title = stringResource(if (stopped) R.string.ctl_stopped else R.string.ctl_stop),
+                    subtitle = stringResource(if (stopped) R.string.ctl_stopped_sub else R.string.ctl_stop_sub),
+                    trailing = {
+                        TextButton(onClick = {
+                            if (stopped) {
+                                com.shazan.airbridge.app.StopState.set(ctx, false)
+                                if (AirBridgeService.shouldRun(ctx)) AirBridgeService.start(ctx)
+                                stopped = false
+                            } else {
+                                AirBridgeService.stopForUser(ctx)
+                                stopped = true
+                            }
+                        }, modifier = Modifier.height(Dimens.touch)) { Text(stringResource(if (stopped) R.string.ctl_start else R.string.ctl_stop)) }
+                    },
+                )
+                RowDivider()
                 InfoRow(title = stringResource(R.string.name), subtitle = myName, trailing = {
                     IconButton(onClick = { renaming = true }) { Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename_phone)) }
                 })

@@ -37,6 +37,7 @@ import com.shazan.airbridge.app.AirBridgeService
 import com.shazan.airbridge.connection.ConnectionHub
 import com.shazan.airbridge.connection.DeviceOrder
 import com.shazan.airbridge.connection.Identity
+import com.shazan.airbridge.connection.pairing.PairStore
 import com.shazan.airbridge.connection.PeerStatus
 import com.shazan.airbridge.connection.pairing.PairedPeer
 import com.shazan.airbridge.control.InputRouter
@@ -138,6 +139,7 @@ internal fun DevicesScreen(
                                 .putExtra(TrackpadActivity.EXTRA_MODE, mode.name),
                         )
                     },
+                    onSetFiles = { PairStore.setAllowFiles(peer.id, it) },
                     onDisconnect = { ConnectionHub.disconnect(peer.id) },
                     onConnect = {
                         AirBridgeService.start(ctx)

@@ -124,6 +124,13 @@ namespace AirBridge.Net
         private void OnOffer(uint id, JsonObject o)
         {
             if (_incoming.ContainsKey(id)) return;
+            // One gate for every way a file arrives (share, clipboard, drag): the per-device switch.
+            if (!PeerFiles.Allows(_svc.Store.Get(_session.PeerId ?? "")))
+            {
+                Log.Info($"Refused files from {_session.PeerName}: file sharing with this device is turned off");
+                Reject(id, PeerFiles.DeniedReason);
+                return;
+            }
             var files = new List<(int Index, string Name, long Size)>();
             if (o["files"] is JsonArray arr)
             {
@@ -361,6 +368,8 @@ namespace AirBridge.Net
 
         public async Task<TransferResult> SendAsync(IReadOnlyList<string> paths, IProgress<double>? progress, CancellationToken callerCt, bool clip = false)
         {
+            if (!PeerFiles.Allows(_svc.Store.Get(_session.PeerId ?? "")))
+                return new TransferResult(false, Words.T("File sharing with this device is turned off"), Array.Empty<string>());
             // The caller's token, plus Cancel on a transfer card.
             using var userCts = CancellationTokenSource.CreateLinkedTokenSource(callerCt);
             var userCt = userCts.Token;

@@ -160,6 +160,7 @@ internal fun AirBridgeRoot() {
     }
 
     fun startPair(name: String, plat: String, host: String, port: Int, id: String?, mode: PairMode) {
+        com.shazan.airbridge.app.StopState.set(ctx, false)
         AirBridgeService.start(ctx)
         pairError = null
         WsClient.pair(host, port, id, mode, name, plat)
@@ -199,7 +200,7 @@ internal fun AirBridgeRoot() {
     }
 
     progress?.let { p ->
-        PairingDialog(p, onConfirm = { AirBridgeService.start(ctx); ConnectionHub.confirmPairing(true) }, onCancel = { ConnectionHub.cancelPairing() })
+        PairingDialog(p, onConfirm = { AirBridgeService.startForUser(ctx); ConnectionHub.confirmPairing(true) }, onCancel = { ConnectionHub.cancelPairing() })
     }
     if (progress == null) pairError?.let { err ->
         AlertDialog(
@@ -224,7 +225,7 @@ internal fun AirBridgeRoot() {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    AirBridgeService.start(ctx)
+                    AirBridgeService.startForUser(ctx)
                     NearbyTransport.confirm(p.endpointId, true)
                 }) { Text(stringResource(R.string.pair)) }
             },

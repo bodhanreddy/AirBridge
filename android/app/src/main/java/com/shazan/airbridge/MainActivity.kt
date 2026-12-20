@@ -50,6 +50,12 @@ internal object UsedPairLink {
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) { super.attachBaseContext(AppLanguage.wrap(newBase)) }
 
+    override fun onRestart() {
+        super.onRestart()
+        com.shazan.airbridge.app.StopState.set(this, false) // back to the app after it was in the background: "opened"
+        if (com.shazan.airbridge.app.AirBridgeService.shouldRun(this)) com.shazan.airbridge.app.AirBridgeService.start(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The app is always dark: light status / navigation bar icons whatever the system theme is.
@@ -63,6 +69,9 @@ class MainActivity : ComponentActivity() {
             intent?.dataString?.takeIf { it.startsWith("airbridge://") && !UsedPairLink.was(this, it) }?.let { pendingPairLink.value = it }
         }
         intent?.data = null
+        // Opening the app ends a Stop. Only a fresh launch does: a rotation or theme change recreates the activity with
+        // savedInstanceState set and must not undo a Stop the user just made (returning to a stopped app is onRestart).
+        if (savedInstanceState == null) com.shazan.airbridge.app.StopState.set(this, false)
         // Browse mDNS while visible (discovery list, QR address lookup); the service keeps its own reference.
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) { Discovery.acquire(); com.shazan.airbridge.connection.transport.LanHost.acquire() }
@@ -77,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        com.shazan.airbridge.app.StopState.set(this, false) // launched again while open: that is opening the app
         intent.dataString?.takeIf { it.startsWith("airbridge://") && !UsedPairLink.was(this, it) }?.let { pendingPairLink.value = it }
         intent.data = null
         setIntent(intent)

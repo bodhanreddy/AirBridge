@@ -212,20 +212,12 @@ class ShareActivity : ComponentActivity() {
         val names = peers.joinToString(", ") { it.name }
         when {
             uris.isNotEmpty() -> {
-                val (ok, no) = peers.partition { "xfer" in it.caps }
+                val (ok, no) = peers.partition { SendFiles.canReceive(it.caps) }
                 if (no.isNotEmpty()) toast(getString(R.string.sh_cant_receive_files, no.joinToString(", ") { it.name }))
                 if (ok.isEmpty()) return
                 val files = resources.getQuantityString(R.plurals.sh_files, uris.size, uris.size)
-                // Hand the URIs (and our read grant) to the long-lived service, which sends to each device.
-                val clip = ClipData.newRawUri("files", uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
                 try {
-                    startService(
-                        Intent(this, AirBridgeService::class.java)
-                            .setAction(AirBridgeService.ACTION_SEND_FILES)
-                            .putExtra(AirBridgeService.EXTRA_PEERS, ok.map { it.id }.toTypedArray())
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            .also { it.clipData = clip }
-                    )
+                    SendFiles.send(this, ok.map { it.id }, uris)
                     toast(getString(R.string.sh_sending, files, ok.joinToString(", ") { it.name }))
                 } catch (e: SecurityException) {
                     // The sharing app didn't let us read what it shared.

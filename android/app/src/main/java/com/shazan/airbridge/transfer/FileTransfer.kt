@@ -1,5 +1,7 @@
 package com.shazan.airbridge.transfer
 
+import com.shazan.airbridge.connection.pairing.PairStore
+import com.shazan.airbridge.connection.pairing.PeerFiles
 import com.shazan.airbridge.clipboard.ClipMedia
 import com.shazan.airbridge.clipboard.ClipStore
 import com.shazan.airbridge.clipboard.ClipboardSync
@@ -149,6 +151,10 @@ class FileTransfer(private val s: Session) {
     /** [fast] = the user asked for "Send fast": upgrade to a Wi-Fi Direct link first if the peer can host one. */
     fun send(uris: List<Uri>, fast: Boolean = false, clip: Boolean = false) {
         if (uris.isEmpty()) return
+        if (!PairStore.allowsFiles(s.peerId ?: "")) {
+            if (!clip) ConnectionHub.toast(ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_files_off, peerName))
+            return
+        }
         senders.execute { prepareAndSend(uris, fast, clip) }
     }
 
@@ -245,7 +251,7 @@ class FileTransfer(private val s: Session) {
                     if (left <= 0) throw XferError(ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_no_answer, peerName))
                     o.lock.wait(left.coerceAtMost(500))
                 }
-                o.rejected?.let { throw XferError(if (it == "disk") ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_no_space, peerName) else ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_rejected, it)) }
+                o.rejected?.let { throw XferError(if (it == "disk") ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_no_space, peerName) else if (it == PeerFiles.DENIED) ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_denied, peerName) else ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_rejected, it)) }
                 o.lastProgressAt = System.currentTimeMillis()
             }
 
@@ -366,6 +372,11 @@ class FileTransfer(private val s: Session) {
     private fun onOffer(id: Int, m: JSONObject) {
         if (incoming.containsKey(id)) {
             s.send(Protocol.withReason("xfer_reject", "busy").put("id", id)); return
+        }
+        // One gate for every way a file arrives (share, clipboard, drag): the per-device switch.
+        if (!PairStore.allowsFiles(s.peerId ?: "")) {
+            Log.i(TAG, "refused files from $peerName: switched off for this device")
+            s.send(Protocol.withReason("xfer_reject", PeerFiles.DENIED).put("id", id)); return
         }
         val metas = ArrayList<Meta>()
         val arr = m.optJSONArray("files")

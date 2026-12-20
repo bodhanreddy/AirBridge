@@ -213,7 +213,7 @@ internal fun AddDeviceScreen(
             }
             if (nearbyOk) items(androidList, key = { "nearby:" + it.endpointId }) { a ->
                 AbCard(onClick = {
-                    AirBridgeService.start(ctx)
+                    AirBridgeService.startForUser(ctx)
                     NearbyTransport.requestConnection(a.endpointId)
                     toast(ctx, ctx.getString(R.string.asking, a.name))
                 }) {

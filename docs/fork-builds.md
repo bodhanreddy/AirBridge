@@ -1,0 +1,36 @@
+# Fork builds
+
+This fork has its own build, so you never need Android Studio or .NET on your own computer.
+
+## Getting the apps
+
+1. Open the fork on GitHub, then **Actions**, then **Fork build**. It runs by itself on every push to `main` or a `claude/**` branch;
+   to run it by hand use **Run workflow**.
+2. Open the finished run. Under **Artifacts**:
+   - `android`: `AirBridge-Android.apk`. Copy it to the phone and open it.
+   - `windows`: `AirBridge-Windows-x64.exe` (most PCs) and `-ARM64.exe`. Run it; it installs itself.
+   - `picture-windows`: a screenshot of the exe starting on a real Windows machine.
+3. A red run means a test or the build failed. Open the failing step to see why.
+
+Artifacts are kept for 14 days.
+
+## The Android signing key
+
+An APK must be signed to install, and an update only installs over an app signed with the same key.
+
+- By default the workflow makes a key once and keeps it in the Actions cache (`fork-android-key-v1`), so later builds are signed the same.
+  The cache is per branch: a key made by a run on a feature branch is not seen by runs on `main`, so the first build after the
+  merge gets a new key and the phone will not update over the old one (uninstall and re-pair). To avoid that, set the
+  `ANDROID_KEYSTORE_*` secrets once, or run the workflow on `main` (Actions, Run workflow) before you start using the APK.
+  GitHub removes cache entries that go unused for 7 days. If that happens the run says so in a warning: uninstall AirBridge on the
+  phone, install the new APK and pair again.
+- For a permanent key, make a keystore once and add these four secrets to the fork (Settings, Secrets and variables, Actions):
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. The workflow then uses them.
+
+The upstream release key is not available to a fork, so these APKs cannot update the AirBridge you installed from the upstream project:
+uninstall it first and pair again.
+
+## Updates
+
+The apps in this fork do not update themselves. They are pointed at this fork's (empty) `updates` branch, so they never offer the
+upstream project's releases, which would replace these changes. To get a newer build, install the new file from a later run.
