@@ -25,6 +25,9 @@ import com.shazan.airbridge.connection.pairing.PairStore
 import com.shazan.airbridge.connection.pairing.PairedPeer
 import com.shazan.airbridge.connection.transport.NearbyTransport
 import com.shazan.airbridge.connection.transport.WsClient
+import com.shazan.airbridge.airweb.AirWebService
+import com.shazan.airbridge.mirror.MirrorService
+import com.shazan.airbridge.mirror.PhoneMirror
 import com.shazan.airbridge.share.DirectShare
 import com.shazan.airbridge.ui.common.toast
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +51,7 @@ class AirBridgeService : Service() {
     companion object {
         private const val TAG = "AirBridge.Service"
         const val ACTION_STOP = "com.shazan.airbridge.action.STOP"
+        private const val REQ_STOP = 4
         const val ACTION_CANCEL_XFER = "com.shazan.airbridge.action.CANCEL_XFER"
         const val ACTION_SEND_FILES = "com.shazan.airbridge.action.SEND_FILES"
         const val ACTION_REFRESH_BUBBLE = "com.shazan.airbridge.action.REFRESH_BUBBLE"
@@ -72,9 +76,22 @@ class AirBridgeService : Service() {
          * so when every paired device is like that there is nothing to wait for. Stopping closes every connection, so a
          * phone with nothing paired yet must not stop in the middle of pairing.
          */
-        fun shouldRun(ctx: Context): Boolean =
+        fun shouldRun(ctx: Context): Boolean = StopState.allows(
+            StopState.isStopped(ctx),
             PairStore.anyWanted() || ConnectionHub.isPairing() || ConnectionHub.hasLiveSessions() || NearbyTransport.isBusy() ||
-                ctx.getSharedPreferences("AirBridgePrefs", Context.MODE_PRIVATE).getBoolean(NearbyTransport.PREF_VISIBLE, false)
+                ctx.getSharedPreferences("AirBridgePrefs", Context.MODE_PRIVATE).getBoolean(NearbyTransport.PREF_VISIBLE, false),
+        )
+
+        /**
+         * The user's own Stop: everything AirBridge runs ends (connections, AirWeb, screen mirroring) and stays off, also after
+         * a restart or reboot, until the app is opened or Connect / pairing is used ([StopState]).
+         */
+        fun stopForUser(ctx: Context) {
+            StopState.set(ctx, true)
+            try { AirWebService.stop(ctx) } catch (e: Exception) { Log.w(TAG, "AirWeb stop failed", e) }
+            try { PhoneMirror.stopFromUser(); MirrorService.stop(ctx) } catch (e: Exception) { Log.w(TAG, "mirror stop failed", e) }
+            ctx.stopService(Intent(ctx, AirBridgeService::class.java))
+        }
 
         fun start(ctx: Context, action: String? = null) {
             try {
@@ -164,7 +181,7 @@ class AirBridgeService : Service() {
         // Every startForegroundService() must be answered with startForeground().
         enterForeground(buildNotification(PairStore.all(), ConnectionHub.status.value))
         when (intent?.action) {
-            ACTION_STOP -> { stopSelf(); return START_NOT_STICKY }
+            ACTION_STOP -> { stopForUser(this); stopSelf(); return START_NOT_STICKY }
             ACTION_CANCEL_XFER -> {
                 val peer = intent.getStringExtra(EXTRA_PEER)
                 if (peer != null) ConnectionHub.readySession(peer)?.xfer?.cancelLocal(intent.getIntExtra("id", -1), intent.getBooleanExtra("incoming", false))
@@ -226,6 +243,11 @@ class AirBridgeService : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        val stop = PendingIntent.getService(
+            this, REQ_STOP,
+            Intent(this, AirBridgeService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         return NotificationCompat.Builder(this, Notifs.CH_BACKGROUND)
             .setSmallIcon(R.drawable.ic_stat_name)
             .setContentTitle(title)
@@ -235,6 +257,7 @@ class AirBridgeService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(Notifs.openAppIntent(this))
             .apply { if (connected.isNotEmpty()) addAction(0, getString(R.string.bubble_send), push) }
+            .addAction(0, getString(R.string.ctl_notif_stop), stop)
             .build()
     }
 

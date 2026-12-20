@@ -127,6 +127,8 @@ internal fun AirBridgeRoot() {
         com.shazan.airbridge.transfer.ReceivedList.watch(ctx)
     }
     LaunchedEffect(Unit) {
+        // Opening the app is a deliberate action: it ends a Stop.
+        com.shazan.airbridge.app.StopState.set(ctx, false)
         if (AirBridgeService.shouldRun(ctx)) AirBridgeService.start(ctx)
         if (!PairStore.isEmpty()) askNotificationsOnce()
     }
@@ -160,6 +162,7 @@ internal fun AirBridgeRoot() {
     }
 
     fun startPair(name: String, plat: String, host: String, port: Int, id: String?, mode: PairMode) {
+        com.shazan.airbridge.app.StopState.set(ctx, false)
         AirBridgeService.start(ctx)
         pairError = null
         WsClient.pair(host, port, id, mode, name, plat)

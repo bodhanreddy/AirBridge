@@ -435,6 +435,7 @@ object ConnectionHub : PeerBus.Transport {
      */
     fun connect(peerId: String): Boolean {
         val p = PairStore.get(peerId) ?: return false
+        com.shazan.airbridge.app.StopState.set(app, false) // Connect is a deliberate action: it ends a Stop.
         return when (p.via) {
             "lan" -> { if (!WsClient.connect(peerId)) com.shazan.airbridge.app.AirBridgeService.start(app); true }
             "nearby" -> { PairStore.setUserPause(peerId, null); startServiceIfStopped(); NearbyTransport.reconnect(peerId); recomputeStatus(); true }

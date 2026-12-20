@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English source text for the Stop / allow-files / Send controls. Other languages fall back to this. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="ctl_notif_stop">Stop</string>
+    <string name="ctl_stop">Stop AirBridge</string>
+    <string name="ctl_stop_sub">Disconnects every device and stops running in the background until you open the app.</string>
+    <string name="ctl_stopped">AirBridge is stopped</string>
+    <string name="ctl_stopped_sub">Nothing runs in the background. Start it to connect again.</string>
+    <string name="ctl_start">Start</string>
+</resources>
