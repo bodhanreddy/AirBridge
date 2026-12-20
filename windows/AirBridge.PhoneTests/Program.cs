@@ -325,7 +325,7 @@ internal static class Program
         Check(PhoneWire.ParseCallPhoto(J("""{"t":"call_photo","id":"c1","jpg":"%%%"}""")) == null, "bad base64");
     }
 
-    // ---- an iPhone's own notifications and calls (17.1); the same cases as linux/crates/features/src/ancs.rs
+    // ---- an iPhone's own notifications and calls (17.1)
 
     private static byte[] Answer(uint uid, params string[] attrs)
     {

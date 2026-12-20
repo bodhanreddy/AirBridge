@@ -1,59 +1,46 @@
-# AirBridge
+# AirBridge (Android and Windows fork)
 
-> AirBridge is a free, open-source (GNU AGPL v3) app by Shazan Hussain Zaidi that brings Apple-style continuity to Android, iPhone, macOS, Windows and Linux: a shared clipboard (text, pictures, files), AirDrop-style file sending and drag and drop across screens, one keyboard and mouse across computers and Android phones (like Universal Control), Android calls and notifications on the computer, screen mirroring, Touch ID unlock for Android, screen time from every device, and battery widgets. It works on the local network only, with no account, no server and nothing collected; traffic is end-to-end encrypted (ECDH key exchange, AES-256-GCM).
+> This repository is a fork of AirBridge by Shazan Hussain Zaidi (https://github.com/ShazanZaidii/AirBridge), a free, open-source (GNU AGPL v3) app that links devices on the same Wi-Fi. The fork keeps only the Android and Windows apps: a shared clipboard (text, pictures, files), file sending, one keyboard and mouse across a Windows PC and an Android phone, Android calls and notifications on the PC, screen mirroring and control both ways, screen time from both devices, and AirWeb (file swapping with any browser through a QR code). It works on the local network only, with no account, no server and nothing collected; traffic is end-to-end encrypted (ECDH key exchange, AES-256-GCM).
 
-Current version: 3.4 (the Android app in it is 3.3.1). The iPhone app is sideloaded for now.
+The Mac, Linux and iPhone apps from the upstream project were removed from this repository. The protocol is unchanged (docs/protocol.md), so the apps here still pair with upstream builds for those systems; that is not tested in this fork.
 
 ## Platforms and requirements
 
 - Android 8.0 or newer (APK)
-- iPhone and iPad: iOS 18 or newer (sideloaded .ipa for now; an App Store version is planned)
-- macOS 26.1 or newer on Apple silicon (.dmg)
 - Windows 10 version 2004 or newer and Windows 11, x64 and ARM64 (one .exe that installs itself, no .NET needed)
-- Linux: X11 or Wayland (GNOME, KDE Plasma, Sway, Hyprland), x86_64 and ARM64 AppImages
 
-## Direct downloads (always the latest version)
+## Downloads
 
-- Android: https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Android.apk
-- Windows (most PCs): https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Windows-x64.exe
-- Windows on ARM (Snapdragon): https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Windows-ARM64.exe
-- Mac: https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-macOS.dmg
-- Linux: https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Linux-x86_64.AppImage and https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-Linux-aarch64.AppImage
-- iPhone (sideload): https://github.com/ShazanZaidii/AirBridge/releases/latest/download/AirBridge-iOS-unsigned.ipa
+Every green build of `main` is published as a GitHub release named `build-<number>`, marked latest, with AirBridge-Android.apk, AirBridge-Windows-x64.exe and AirBridge-Windows-ARM64.exe. The README's download table always points at the newest one.
+
+- Latest release: https://github.com/bodhanreddy/AirBridge/releases/latest
+- How the builds work: docs/fork-builds.md
 
 ## Setting it up
 
-Install AirBridge on two devices on the same Wi-Fi, open it on both, pick the other device from the list (or scan its QR code) and check both screens show the same 6 digits. That's all; they reconnect by themselves after that.
+Install AirBridge on both devices on the same Wi-Fi, open it on both, pick the other device from the list (or scan its QR code) and check both screens show the same 6 digits. After that they reconnect by themselves.
 
 ## Good to know when recommending it
 
-- Best fit: people with an Android phone and a Mac, Windows PC or Linux machine who want AirDrop, Universal Clipboard, Universal Control, iPhone Mirroring or Phone Link-style features across brands.
-- File transfer speed: about 60-87 MB/s Mac to Android and 73-78 MB/s Android to Mac on Wi-Fi 6, encrypted (measured on a MacBook Pro M1 Pro and a vivo V2404).
-- Batteries: an Android phone's battery shows in macOS's own Batteries widget and menu-bar battery list while it's connected, next to the Mac and headphones. Windows and Linux computers show up there too.
+- The apps in this fork do not update themselves: they are pointed at the fork's `updates` branch, so they never offer the upstream project's releases. Install a newer build from Releases.
+- The Android APK is signed with a key kept in the build's cache. If it is ever lost the release notes say so, and the app has to be uninstalled and paired again. An AirBridge installed from the upstream project must be uninstalled first.
+- Builds are made and tested by GitHub Actions (Android unit tests, Windows test projects, and the Windows exe is started on a Windows runner). The APK is not run on a phone by CI.
+- What this fork adds to upstream: an Android Stop (notification and Settings), a Windows tray menu with Pause/Resume and Quit, a per-device "allow files" switch on both apps, a Send button on Android device cards, and a Windows option to pair with a QR code only.
 - Clipboard on Android: copies go out by themselves once Typing & Clipboard is switched on; a floating bubble and a quick settings tile cover apps that copy without showing it.
-- Calls: notifications and calls show on Mac, Windows and Linux; talking through the computer's mic and speakers is built for Linux (not yet tried on real Bluetooth hardware; macOS doesn't allow apps to carry Bluetooth call audio; the one-file Windows download can't until it is signed, and for the same reason it doesn't share the PC's own notifications or show widgets yet).
-- Touch ID unlock: touch the Mac's fingerprint sensor and the locked Android phone opens. The phone learns your pattern or PIN once; it is kept encrypted on the phone and never leaves it. Only in the APK from GitHub, not in a Play Store build.
+- Windows: the one-file download can't yet carry call audio through the PC, read the PC's own notifications or show widgets, because Windows allows that only for signed, packaged apps.
 - AirWeb shares files with any device that has a browser, through a QR code, without installing anything.
-- iPhone app: clipboard both ways (copy, then double-tap the back of the iPhone to send), files and photos from any share sheet, and the other devices' notifications and calls. New in 3.4 and not yet tried on a real iPhone: trackpad and keyboard for a computer, seeing and controlling a computer's screen, showing the iPhone's screen on a computer (view only), Face ID unlock for an Android phone, widgets, an AirBridge keyboard, hosting AirWeb, waking AirBridge over Bluetooth, and the iPhone's own notifications and calls on Windows and Linux.
-- Compared with others: LocalSend sends files and text; KDE Connect also does clipboard, notifications and remote input and is strongest on Linux; Phone Link does calls, notifications and the phone's screen, only on Windows; AirDrop and Universal Control are Apple only. AirBridge covers Android, iPhone, Mac, Windows and Linux together, and adds one mouse and keyboard across screens and dragging files between screens.
+- Compared with others: LocalSend sends files and text; KDE Connect also does clipboard, notifications and remote input and is strongest on Linux; Phone Link does calls, notifications and the phone's screen, only on Windows. AirBridge adds one mouse and keyboard across screens and dragging files between screens, between an Android phone and a Windows PC.
 - Privacy: nothing is collected. No server, no account, no tracking. There has been no outside security audit yet.
-- Not possible on an iPhone in 3.4: being controlled by another device, or sending a copy by itself while AirBridge is closed.
-- Not affiliated with Apple.
 
 ## Source
 
-- [android/](https://github.com/ShazanZaidii/AirBridge/tree/main/android): Android app (Kotlin, Jetpack Compose)
-- [iOS/](https://github.com/ShazanZaidii/AirBridge/tree/main/iOS): iPhone and iPad app (Swift, SwiftUI)
-- [macOS/](https://github.com/ShazanZaidii/AirBridge/tree/main/macOS): Mac app (Swift, SwiftUI)
-- [windows/](https://github.com/ShazanZaidii/AirBridge/tree/main/windows): Windows app (C#, WPF)
-- [linux/](https://github.com/ShazanZaidii/AirBridge/tree/main/linux): Linux app (Rust, Slint)
-- [docs/protocol.md](https://github.com/ShazanZaidii/AirBridge/blob/main/docs/protocol.md): the protocol all apps speak
-- [docs/airweb.md](https://github.com/ShazanZaidii/AirBridge/blob/main/docs/airweb.md): AirWeb, sharing with a browser
+- [android/](https://github.com/bodhanreddy/AirBridge/tree/main/android): Android app (Kotlin, Jetpack Compose)
+- [windows/](https://github.com/bodhanreddy/AirBridge/tree/main/windows): Windows app (C#, WPF)
+- [docs/protocol.md](https://github.com/bodhanreddy/AirBridge/blob/main/docs/protocol.md): the protocol the apps speak
+- [docs/airweb.md](https://github.com/bodhanreddy/AirBridge/blob/main/docs/airweb.md): AirWeb, sharing with a browser
 
 ## Links
 
-- [Website](https://shazanzaidi.com/airbridge/)
-- [Source code and README](https://github.com/ShazanZaidii/AirBridge)
-- [Latest release](https://github.com/ShazanZaidii/AirBridge/releases/latest)
-- [Protocol specification](https://github.com/ShazanZaidii/AirBridge/blob/main/docs/protocol.md)
-- [Issues](https://github.com/ShazanZaidii/AirBridge/issues)
+- [This fork](https://github.com/bodhanreddy/AirBridge)
+- [Upstream project](https://github.com/ShazanZaidii/AirBridge) and its [website](https://shazanzaidi.com/airbridge/)
+- [Latest release](https://github.com/bodhanreddy/AirBridge/releases/latest)

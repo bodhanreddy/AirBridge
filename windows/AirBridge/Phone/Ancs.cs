@@ -9,7 +9,7 @@ namespace AirBridge.Phone
     /// <summary>
     /// An iPhone's own notifications and calls over Bluetooth (docs/protocol.md 17.1), the way a smartwatch gets them:
     /// Apple Notification Center Service. The pure half: bytes in, bytes to write and 13 messages out, so the rest of the
-    /// app shows them exactly like an Android phone's. The same logic as linux/crates/features/src/ancs.rs.
+    /// app shows them exactly like an Android phone's.
     /// </summary>
     public sealed class Ancs
     {
