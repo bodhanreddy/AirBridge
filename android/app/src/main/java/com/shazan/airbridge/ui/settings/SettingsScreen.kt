@@ -98,7 +98,7 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
         if (ok) {
             visible = true
             NearbyTransport.setVisible(true)
-            AirBridgeService.start(ctx)
+            AirBridgeService.startForUser(ctx)
         } else toast(ctx, ctx.getString(R.string.nearby_needed))
     }
 

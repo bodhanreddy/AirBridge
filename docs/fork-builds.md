@@ -19,6 +19,9 @@ Artifacts are kept for 14 days.
 An APK must be signed to install, and an update only installs over an app signed with the same key.
 
 - By default the workflow makes a key once and keeps it in the Actions cache (`fork-android-key-v1`), so later builds are signed the same.
+  The cache is per branch: a key made by a run on a feature branch is not seen by runs on `main`, so the first build after the
+  merge gets a new key and the phone will not update over the old one (uninstall and re-pair). To avoid that, set the
+  `ANDROID_KEYSTORE_*` secrets once, or run the workflow on `main` (Actions, Run workflow) before you start using the APK.
   GitHub removes cache entries that go unused for 7 days. If that happens the run says so in a warning: uninstall AirBridge on the
   phone, install the new APK and pair again.
 - For a permanent key, make a keystore once and add these four secrets to the fork (Settings, Secrets and variables, Actions):

@@ -93,6 +93,12 @@ class AirBridgeService : Service() {
             ctx.stopService(Intent(ctx, AirBridgeService::class.java))
         }
 
+        /** Start because the user asked for AirBridge now (a tap in the app): ends a Stop first. */
+        fun startForUser(ctx: Context) {
+            StopState.set(ctx, false)
+            start(ctx)
+        }
+
         fun start(ctx: Context, action: String? = null) {
             try {
                 val i = Intent(ctx, AirBridgeService::class.java).setAction(action)

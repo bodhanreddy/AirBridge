@@ -127,8 +127,6 @@ internal fun AirBridgeRoot() {
         com.shazan.airbridge.transfer.ReceivedList.watch(ctx)
     }
     LaunchedEffect(Unit) {
-        // Opening the app is a deliberate action: it ends a Stop.
-        com.shazan.airbridge.app.StopState.set(ctx, false)
         if (AirBridgeService.shouldRun(ctx)) AirBridgeService.start(ctx)
         if (!PairStore.isEmpty()) askNotificationsOnce()
     }
@@ -202,7 +200,7 @@ internal fun AirBridgeRoot() {
     }
 
     progress?.let { p ->
-        PairingDialog(p, onConfirm = { AirBridgeService.start(ctx); ConnectionHub.confirmPairing(true) }, onCancel = { ConnectionHub.cancelPairing() })
+        PairingDialog(p, onConfirm = { AirBridgeService.startForUser(ctx); ConnectionHub.confirmPairing(true) }, onCancel = { ConnectionHub.cancelPairing() })
     }
     if (progress == null) pairError?.let { err ->
         AlertDialog(
@@ -227,7 +225,7 @@ internal fun AirBridgeRoot() {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    AirBridgeService.start(ctx)
+                    AirBridgeService.startForUser(ctx)
                     NearbyTransport.confirm(p.endpointId, true)
                 }) { Text(stringResource(R.string.pair)) }
             },

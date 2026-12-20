@@ -88,7 +88,7 @@ namespace AirBridge
             _trayIcon.TrayLeftMouseUp += (_, _) => TrayPopupWindow.Toggle();
             // Right-click: Pause / Resume and Quit. Rebuilt on each open so the first item follows the current state.
             _trayIcon.ContextMenu = BuildTrayMenu();
-            _trayIcon.TrayContextMenuOpen += (_, _) => _trayIcon.ContextMenu = BuildTrayMenu();
+            _trayIcon.PreviewTrayContextMenuOpen += (_, _) => _trayIcon.ContextMenu = BuildTrayMenu(); // raised before the menu opens
             _trayIcon.TrayMouseDoubleClick += (_, _) => { TrayPopupWindow.CloseIfOpen(); ShowMainWindow(); };
             try
             {

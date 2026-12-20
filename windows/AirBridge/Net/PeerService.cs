@@ -174,7 +174,19 @@ namespace AirBridge.Net
         /// Goes silent without exiting: every connection closes, nothing listens or is advertised, and nothing dials.
         /// The process (and so the single-instance lock) stays, so a second launch does not start another copy.
         /// </summary>
+        private readonly object _pauseGate = new();
+
         public void Pause()
+        {
+            lock (_pauseGate) PauseCore();
+        }
+
+        public void Resume()
+        {
+            lock (_pauseGate) ResumeCore();
+        }
+
+        private void PauseCore()
         {
             if (!_started || _paused) return;
             _paused = true;
@@ -191,7 +203,7 @@ namespace AirBridge.Net
         }
 
         /// <summary>Undoes <see cref="Pause"/>.</summary>
-        public void Resume()
+        private void ResumeCore()
         {
             if (!_started || !_paused) return;
             if (!_server.Start())

@@ -151,7 +151,7 @@ class FileTransfer(private val s: Session) {
     /** [fast] = the user asked for "Send fast": upgrade to a Wi-Fi Direct link first if the peer can host one. */
     fun send(uris: List<Uri>, fast: Boolean = false, clip: Boolean = false) {
         if (uris.isEmpty()) return
-        if (!PairStore.allowsFiles(s.peerId)) {
+        if (!PairStore.allowsFiles(s.peerId ?: "")) {
             if (!clip) ConnectionHub.toast(ConnectionHub.app.getString(com.shazan.airbridge.R.string.xf_files_off, peerName))
             return
         }
@@ -374,7 +374,7 @@ class FileTransfer(private val s: Session) {
             s.send(Protocol.withReason("xfer_reject", "busy").put("id", id)); return
         }
         // One gate for every way a file arrives (share, clipboard, drag): the per-device switch.
-        if (!PairStore.allowsFiles(s.peerId)) {
+        if (!PairStore.allowsFiles(s.peerId ?: "")) {
             Log.i(TAG, "refused files from $peerName: switched off for this device")
             s.send(Protocol.withReason("xfer_reject", PeerFiles.DENIED).put("id", id)); return
         }
