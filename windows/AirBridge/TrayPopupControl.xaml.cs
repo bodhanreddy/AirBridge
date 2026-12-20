@@ -196,6 +196,7 @@ namespace AirBridge
             TalkRow.Visibility = Phone.PhoneSettings.ShowCalls && Phone.CallAudio.Supported ? Visibility.Visible : Visibility.Collapsed;
             StartupRow.Visibility = Startup.Supported ? Visibility.Visible : Visibility.Collapsed;
             if (Startup.Supported) StartupSwitch.IsChecked = Startup.Enabled;
+            QrOnlySwitch.IsChecked = NetSettings.QrOnlyPairing;
             GlassRow.Visibility = UiKit.GlassSupported ? Visibility.Visible : Visibility.Collapsed;
             GlassSwitch.IsChecked = UiSettings.Glass;
             CaptureKeysSwitch.IsChecked = UiSettings.CaptureKeyboard;
@@ -639,6 +640,8 @@ namespace AirBridge
         private void ToggleGlass_Click(object sender, RoutedEventArgs e) => UiSettings.Glass = GlassSwitch.IsChecked == true;
         private void ToggleCaptureKeys_Click(object sender, RoutedEventArgs e) => UiSettings.CaptureKeyboard = CaptureKeysSwitch.IsChecked == true;
         private void ToggleHomeKeys_Click(object sender, RoutedEventArgs e) => UiSettings.ShortcutsLikeThisPc = HomeKeysSwitch.IsChecked == true;
+
+        private void ToggleQrOnly_Click(object sender, RoutedEventArgs e) => NetSettings.QrOnlyPairing = QrOnlySwitch.IsChecked == true;
 
         private void ToggleStartup_Click(object sender, RoutedEventArgs e)
         {

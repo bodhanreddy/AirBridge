@@ -38,6 +38,13 @@ internal static class Program
         Check("PeerFiles.Allows(record with AllowFiles off) is false", !PeerFiles.Allows(Filesless()));
         Check("the reject reason is denied", PeerFiles.DeniedReason == "denied");
 
+        Check("QR pairing is allowed when QR only is on", PairingPolicy.AllowsMode(true, "qr"));
+        Check("QR pairing is allowed when QR only is off", PairingPolicy.AllowsMode(false, "qr"));
+        Check("confirm pairing is refused when QR only is on", !PairingPolicy.AllowsMode(true, "confirm"));
+        Check("confirm pairing is allowed when QR only is off", PairingPolicy.AllowsMode(false, "confirm"));
+        Check("an unknown mode is never allowed", !PairingPolicy.AllowsMode(true, "nfc") && !PairingPolicy.AllowsMode(false, "nfc") && !PairingPolicy.AllowsMode(false, ""));
+        Check("the refusal reason is the one pairing already uses", PairingPolicy.RefusalReason == "not_pairing");
+
         Console.WriteLine($"{_passed} passed, {_failed} failed");
         return _failed == 0 ? 0 : 1;
     }

@@ -602,6 +602,7 @@ namespace AirBridge.Net
             if (_confirmStarted) return true;
             if (_svc.Secrets.IsLocked) { Reject("pair_fail", "locked"); return false; }
             if (!_svc.PairingEnabled) { Reject("pair_fail", "not_pairing"); return false; }
+            if (!PairingPolicy.AllowsMode(_svc.QrOnlyPairing, "confirm")) { Reject("pair_fail", PairingPolicy.RefusalReason); return false; }
             _confirmStarted = true;
             Interlocked.Exchange(ref _deadline, Environment.TickCount64 + (long)PairTimeout.TotalMilliseconds);
             string digits = HandshakeCrypto.ConfirmDigits(_z!, _t!);

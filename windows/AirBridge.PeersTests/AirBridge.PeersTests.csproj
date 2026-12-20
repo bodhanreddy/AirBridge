@@ -11,5 +11,6 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Compile Include="../AirBridge/Net/PeerRecord.cs" Link="Shared/PeerRecord.cs" />
+		<Compile Include="../AirBridge/Net/PairingPolicy.cs" Link="Shared/PairingPolicy.cs" />
 	</ItemGroup>
 </Project>

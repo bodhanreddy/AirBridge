@@ -68,6 +68,9 @@ namespace AirBridge.Net
         /// <summary>Hosts may refuse pairing entirely (§3.3 not_pairing). Always on for now.</summary>
         public bool PairingEnabled => true;
 
+        /// <summary>Settings: accept pairing by QR code only (see <see cref="PairingPolicy"/>).</summary>
+        public bool QrOnlyPairing => NetSettings.QrOnlyPairing;
+
         private volatile string? _controlStatus;
         private volatile string? _controlPeerId;
 

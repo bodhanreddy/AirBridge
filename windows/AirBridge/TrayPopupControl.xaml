@@ -277,6 +277,13 @@
                     <CheckBox Grid.Column="1" x:Name="StartupSwitch" Style="{StaticResource AB.Switch}" Click="ToggleStartup_Click" VerticalAlignment="Center"
                               AutomationProperties.Name="{w:T 'Start with Windows'}"/>
                 </Grid>
+                <Grid Margin="1,0,0,14">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel><TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Pair with QR code only'}"/>
+                        <TextBlock Style="{StaticResource AB.Text.Caption}" TextWrapping="Wrap" Text="{w:T 'Turns off pairing with a 6-digit code, which is weaker on shared Wi-Fi.'}"/></StackPanel>
+                    <CheckBox Grid.Column="1" x:Name="QrOnlySwitch" Style="{StaticResource AB.Switch}" Click="ToggleQrOnly_Click" VerticalAlignment="Center"
+                              AutomationProperties.Name="{w:T 'Pair with QR code only'}"/>
+                </Grid>
                 <Grid x:Name="GlassRow" Margin="1,0,0,14">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel><TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Frosted glass'}"/>
