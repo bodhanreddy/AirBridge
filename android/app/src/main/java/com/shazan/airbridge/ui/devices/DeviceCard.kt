@@ -56,6 +56,7 @@ internal fun DeviceCard(
     onTrackpad: (TrackpadActivity.Mode) -> Unit,
     onDisconnect: () -> Unit,
     onConnect: () -> Unit,
+    onSetFiles: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -107,6 +108,10 @@ internal fun DeviceCard(
                     if (canConnect) DropdownMenuItem(
                         text = { Text(stringResource(R.string.connect)) },
                         onClick = { menu = false; onConnect() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(if (peer.allowFiles) R.string.ctl_files_block else R.string.ctl_files_allow)) },
+                        onClick = { menu = false; onSetFiles(!peer.allowFiles) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.forget_device), color = AbTheme.status.danger) },

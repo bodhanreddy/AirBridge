@@ -7,4 +7,8 @@
     <string name="ctl_stopped">AirBridge is stopped</string>
     <string name="ctl_stopped_sub">Nothing runs in the background. Start it to connect again.</string>
     <string name="ctl_start">Start</string>
+    <string name="ctl_files_block">Don\'t allow files</string>
+    <string name="ctl_files_allow">Allow files</string>
+    <string name="xf_files_off">Files are turned off for %1$s. Allow them from its menu on the Devices screen.</string>
+    <string name="xf_denied">%1$s doesn\'t accept files from this phone</string>
 </resources>
