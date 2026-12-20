@@ -1,4 +1,4 @@
-# A new version of AirBridge, for every system, from one button: Actions, "Release", Run workflow. How it works and the secrets it
+# A new version of AirBridge, for Android and Windows, from one button: Actions, "Release", Run workflow. How it works and the secrets it
 # needs: docs/releasing.md. A dry run (the default) builds, tests and starts everything and publishes nothing.
 name: Release
 
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version, like 3.5.0 (tools/release/set_version.sh has put it in every app)"
+        description: "Version, like 3.5.0 (tools/release/set_version.sh has put it in both apps)"
         required: true
         type: string
       whats_new:
@@ -14,7 +14,7 @@ on:
         required: false
         type: string
       offer_to:
-        description: "Offer the update to: all, or only some systems, like android (or windows, linux, macos, windows-x64 …)"
+        description: "Offer the update to: all, or only some systems, like android (or windows, windows-x64 …)"
         required: false
         type: string
         default: all
@@ -146,80 +146,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: picture-windows, path: out/, retention-days: 7 }
 
-  linux:
-    needs: version
-    strategy:
-      matrix: { runner: [ubuntu-24.04, ubuntu-24.04-arm] }
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Libraries
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q build-essential clang file pkg-config libdbus-1-dev libfontconfig-dev libgl1-mesa-dev libpipewire-0.3-dev libssl-dev libudev-dev libwayland-dev libx11-dev libxcursor-dev libxi-dev libxkbcommon-dev libxkbcommon-x11-dev libxrandr-dev xvfb openbox imagemagick xdotool x11-utils x11-apps
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            linux/target
-          key: linux-${{ matrix.runner }}-${{ hashFiles('linux/Cargo.lock') }}
-          restore-keys: linux-${{ matrix.runner }}-
-      - name: Test
-        working-directory: linux
-        run: cargo test -p app -p features -p protocol -p crypto -p session
-      - name: Build
-        working-directory: linux
-        run: packaging/appimage.sh "$GITHUB_WORKSPACE/out"
-      - name: Start it
-        run: |
-          out/*.AppImage --appimage-extract >/dev/null; mkdir -p picture
-          tools/release/start_linux.sh "$PWD/squashfs-root/AppRun" "picture/linux-$(uname -m).png"
-      - uses: actions/upload-artifact@v4
-        with: { name: "linux-${{ matrix.runner }}", path: out/*.AppImage, retention-days: 7, compression-level: 0 }
-      - uses: actions/upload-artifact@v4
-        with: { name: "picture-${{ matrix.runner }}", path: picture/, retention-days: 7 }
-
-  apple:
-    needs: version
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Test
-        run: cd macOS/Tests && swift test
-      - name: Mac app
-        env:
-          CERT: ${{ secrets.MAC_CERT_P12_BASE64 }}
-          CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
-        run: |
-          set -euo pipefail
-          xcodebuild -project macOS/AirBridge.xcodeproj -scheme AirBridge -configuration Release -derivedDataPath mac -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO -quiet build
-          APP=mac/Build/Products/Release/AirBridge.app; ID=-
-          if [ -n "$CERT" ]; then
-            K=$RUNNER_TEMP/sign.keychain-db; P=$(uuidgen); echo "$CERT" | base64 -d > "$RUNNER_TEMP/c.p12"
-            security create-keychain -p "$P" "$K"; security unlock-keychain -p "$P" "$K"; security set-keychain-settings "$K"
-            security import "$RUNNER_TEMP/c.p12" -k "$K" -P "$CERT_PASSWORD" -T /usr/bin/codesign; rm "$RUNNER_TEMP/c.p12"
-            security set-key-partition-list -S apple-tool:,apple: -s -k "$P" "$K" >/dev/null
-            security list-keychains -d user -s "$K" login.keychain-db; ID=$(security find-identity -p codesigning "$K" | awk '/[0-9A-F]{40}/{print $2; exit}')
-          fi
-          tools/release/sign_macos.sh "$APP" "$ID"
-          mkdir -p out dmg; ditto "$APP" dmg/AirBridge.app; ln -s /Applications dmg/Applications
-          for i in 1 2 3; do hdiutil create -volname AirBridge -srcfolder dmg -ov -format UDZO out/AirBridge-macOS.dmg && break; sleep 5; done
-      - name: Start it
-        run: |
-          ditto dmg/AirBridge.app /Applications/AirBridge.app; open /Applications/AirBridge.app; sleep 20
-          pgrep -x AirBridge || { echo "::error::AirBridge isn't running after 20 seconds"; exit 1; }; pkill -x AirBridge
-      - name: iPhone app
-        run: |
-          set -euo pipefail
-          xcodebuild -project iOS/AirBridge.xcodeproj -scheme AirBridge -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet build
-          mkdir Payload; ditto ios/Build/Products/Release-iphoneos/AirBridge.app Payload/AirBridge.app; zip -qry out/AirBridge-iOS-unsigned.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with: { name: apple, path: out/, retention-days: 7, compression-level: 0 }
-
   publish:
-    needs: [version, android, windows, windows-starts, linux, apple]
+    needs: [version, android, windows, windows-starts]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -245,7 +173,7 @@ jobs:
           openssl dgst -sha256 -sign key.pem up/updates.json | base64 -w0 > up/updates.json.sig
           # The key has to be the one the apps know.
           PUB=$(openssl ec -in key.pem -pubout -outform DER 2>/dev/null | base64 -w0)
-          for f in android/app/src/sideload/java/com/shazan/airbridge/update/UpdateList.kt windows/AirBridge/Update/UpdateList.cs macOS/AirBridge/Update/UpdateList.swift linux/crates/app/src/update.rs; do
+          for f in android/app/src/sideload/java/com/shazan/airbridge/update/UpdateList.kt windows/AirBridge/Update/UpdateList.cs; do
             grep -qF "$PUB" "$f" || { echo "::error::$f knows another key"; exit 1; }; done
           # What the apps read (the branch "updates"): the systems this release is offered to. An app that finds no
           # download for its own system offers nothing, so the others stay where they are. Every download still goes on
