@@ -110,8 +110,7 @@ namespace AirBridge
             {
                 try
                 {
-                    string? path = p.MainModule?.FileName;
-                    if (path == null || !path.StartsWith(Dir, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!InstallRules.IsOtherInstalledProcess(p.MainModule?.FileName, Dir, p.Id, Environment.ProcessId)) continue;
                     p.CloseMainWindow();
                     if (!p.WaitForExit(2000)) { p.Kill(); p.WaitForExit(3000); }
                 }

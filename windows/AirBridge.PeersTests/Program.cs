@@ -1,5 +1,6 @@
 using System;
 using System.Text.Json;
+using AirBridge;
 using AirBridge.Net;
 
 internal static class Program
@@ -44,6 +45,13 @@ internal static class Program
         Check("confirm pairing is allowed when QR only is off", PairingPolicy.AllowsMode(false, "confirm"));
         Check("an unknown mode is never allowed", !PairingPolicy.AllowsMode(true, "nfc") && !PairingPolicy.AllowsMode(false, "nfc") && !PairingPolicy.AllowsMode(false, ""));
         Check("the refusal reason is the one pairing already uses", PairingPolicy.RefusalReason == "not_pairing");
+
+        const string dir = @"C:\Users\me\AppData\Local\Programs\AirBridge";
+        Check("the uninstalling process never stops itself", !InstallRules.IsOtherInstalledProcess(dir + @"\AirBridge.exe", dir, 100, 100));
+        Check("another running copy of the installed app is stopped", InstallRules.IsOtherInstalledProcess(dir + @"\AirBridge.exe", dir, 200, 100));
+        Check("the path comparison ignores case", InstallRules.IsOtherInstalledProcess(dir.ToUpperInvariant() + @"\AIRBRIDGE.EXE", dir, 200, 100));
+        Check("a copy running from Downloads is left alone", !InstallRules.IsOtherInstalledProcess(@"C:\Users\me\Downloads\AirBridge.exe", dir, 200, 100));
+        Check("a process whose path cannot be read is left alone", !InstallRules.IsOtherInstalledProcess(null, dir, 200, 100));
 
         Console.WriteLine($"{_passed} passed, {_failed} failed");
         return _failed == 0 ? 0 : 1;
