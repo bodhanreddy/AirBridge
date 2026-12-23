@@ -21,7 +21,7 @@
     <string name="setup_auto_short">Damit AirBridge die Fernsteuerung nach einer Zahlungs-App selbst wieder einschalten kann. Einmalig ist ein Computer nötig.</string>
     <string name="setup_auto_why">Banking- und Zahlungs-Apps verweigern Zahlungen, solange die Fernsteuerung eingeschaltet ist. AirBridge schaltet die Fernsteuerung aus, sobald eine davon aufgeht, und wieder ein, wenn du sie verlässt. Android erlaubt das aber nur, wenn du AirBridge eine besondere Berechtigung gibst. Die kann nur ein Computer erteilen, und du machst das nur einmal.</string>
     <string name="setup_auto_skip">AirBridge kann die Fernsteuerung für Zahlungs-Apps weiterhin ausschalten, aber nicht wieder einschalten. Nach dem Bezahlen müsstest du sie selbst in den Bedienungshilfen wieder einschalten. Außerdem kann es die Fernsteuerung nicht ausschalten, wenn keiner deiner Computer verbunden ist.</string>
-    <string name="setup_auto_how">Das dauert etwa 10 Minuten mit einem Computer und einem USB-Kabel. Tippe auf „Zeig mir wie“ und folge den Schritten. Jetzt nicht? Überspringen. Du findest es jederzeit unter Einstellungen → Zahlungs-Apps.</string>
+    <string name="setup_auto_how">Das dauert etwa 10 Minuten mit einem Computer und einem USB-Kabel. Tippe auf „Zeig mir wie“ und folge den Schritten. Jetzt nicht? Überspringen. Du findest es jederzeit unter Einstellungen → AirBridge startklar machen.</string>
     <string name="auto_show_how">Zeig mir wie</string>
     <string name="guide_title">Steuerung automatisch wieder einschalten</string>
     <string name="guide_status_todo">Nicht eingerichtet</string>
@@ -59,6 +59,6 @@
     <string name="trouble_1">„Keine Geräte gefunden“: Probiere ein anderes Kabel oder einen anderen USB-Anschluss, entsperre das Handy und stelle den USB-Modus auf Dateiübertragung. Tippe dann diese Zeile ein und drücke Enter. Dein Handy sollte aufgelistet sein:</string>
     <string name="trouble_2">„Unauthorized“: Sieh auf dein Handy und tippe bei der USB-Debugging-Frage auf Zulassen.</string>
     <string name="trouble_3">„SecurityException“ bei Xiaomi-, Redmi- oder POCO-Handys: Schalte in den Entwickleroptionen zusätzlich „USB-Debugging (Sicherheitseinstellungen)“ ein und tippe die Zeile noch einmal.</string>
-    <string name="guide_where">Du kannst jederzeit hierher zurückkehren: Einstellungen → Zahlungs-Apps → Steuerung automatisch wieder einschalten.</string>
+    <string name="guide_where">Du kannst jederzeit hierher zurückkehren: Einstellungen → AirBridge startklar machen.</string>
     <string name="guide_not_now">Jetzt nicht</string>
 </resources>

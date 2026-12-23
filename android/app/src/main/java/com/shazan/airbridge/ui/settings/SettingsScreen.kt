@@ -87,6 +87,7 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
     var pickingLanguage by remember { mutableStateOf(false) }
     var language by remember { mutableStateOf(AppLanguage.current(ctx)) }
 
+    val canWriteSettings = remember(resumeTick) { Settings.System.canWrite(ctx) }
     val hasOverlay = remember(resumeTick) { Settings.canDrawOverlays(ctx) }
     // Back from the overlay settings with it granted: show the bubble now.
     LaunchedEffect(hasOverlay) { if (hasOverlay && AirBridgeService.isRunning) AirBridgeService.start(ctx, AirBridgeService.ACTION_REFRESH_BUBBLE) }
@@ -231,6 +232,21 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
             SectionHeader(stringResource(R.string.remote_control))
             AbCard {
                 com.shazan.airbridge.ui.settings.RemoteControlServiceRows()
+                // Only where OemGestureSwitches has verified keys for this manufacturer.
+                if (com.shazan.airbridge.control.trackpad.OsGestureGuard.switchAvailable) {
+                    var osGesturesOff by remember { mutableStateOf(com.shazan.airbridge.control.trackpad.OsGestureGuard.switchEnabled(prefs)) }
+                    RowDivider()
+                    SwitchRow(
+                        stringResource(R.string.os_gestures_off),
+                        if (canWriteSettings) stringResource(R.string.os_gestures_off_sub) else stringResource(R.string.needs_modify_settings),
+                        osGesturesOff,
+                        { on ->
+                            osGesturesOff = on
+                            prefs.edit().putBoolean(com.shazan.airbridge.control.trackpad.OsGestureGuard.PREF_SWITCHES_OFF, on).apply()
+                            if (on && !canWriteSettings) open(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+                        },
+                    )
+                }
             }
 
             SectionHeader(stringResource(R.string.pp_title))

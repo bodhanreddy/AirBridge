@@ -21,7 +21,7 @@
     <string name="setup_auto_short">Pour qu\'AirBridge réactive lui-même le contrôle à distance après une app de paiement. Il faut un ordinateur, une seule fois.</string>
     <string name="setup_auto_why">Les apps bancaires et de paiement refusent un paiement tant que le contrôle à distance est activé. AirBridge le désactive dès que l\'une d\'elles s\'ouvre et le réactive quand vous la quittez, mais Android ne l\'autorise que si vous donnez à AirBridge une autorisation spéciale. Seul un ordinateur peut la donner, et vous ne le faites qu\'une fois.</string>
     <string name="setup_auto_skip">AirBridge pourra toujours désactiver le contrôle à distance pour les apps de paiement, mais pas le réactiver. Après avoir payé, vous devriez le réactiver vous-même dans les réglages d\'accessibilité. Il ne pourra pas non plus le désactiver quand aucun de vos ordinateurs n\'est connecté.</string>
-    <string name="setup_auto_how">Cela prend environ 10 minutes avec un ordinateur et un câble USB. Touchez « Montrez-moi comment » et suivez les étapes. Pas maintenant ? Ignorez. Vous le retrouverez à tout moment dans Réglages → Apps de paiement.</string>
+    <string name="setup_auto_how">Cela prend environ 10 minutes avec un ordinateur et un câble USB. Touchez « Montrez-moi comment » et suivez les étapes. Pas maintenant ? Ignorez. Vous le retrouverez à tout moment dans Réglages → Préparer AirBridge.</string>
     <string name="auto_show_how">Montrez-moi comment</string>
     <string name="guide_title">Réactiver le contrôle automatiquement</string>
     <string name="guide_status_todo">Non configuré</string>
@@ -59,6 +59,6 @@
     <string name="trouble_1">« Aucun appareil trouvé » : essayez un autre câble ou port USB, déverrouillez le téléphone et réglez le mode USB sur Transfert de fichiers. Tapez ensuite cette ligne et appuyez sur Entrée. Votre téléphone doit apparaître dans la liste :</string>
     <string name="trouble_2">« Unauthorized » : regardez votre téléphone et touchez Autoriser à la question sur le débogage USB.</string>
     <string name="trouble_3">« SecurityException » sur les téléphones Xiaomi, Redmi ou POCO : dans les options pour les développeurs, activez aussi « Débogage USB (réglages de sécurité) », puis retapez la ligne.</string>
-    <string name="guide_where">Vous pouvez y revenir à tout moment : Réglages → Apps de paiement → Réactiver le contrôle automatiquement.</string>
+    <string name="guide_where">Vous pouvez y revenir à tout moment : Réglages → Préparer AirBridge.</string>
     <string name="guide_not_now">Pas maintenant</string>
 </resources>

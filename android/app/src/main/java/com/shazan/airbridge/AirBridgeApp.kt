@@ -26,6 +26,10 @@ class AirBridgeApp : Application() {
         ConnectionHub.init(this)
         // Phone notifications / calls on the computer (§13): off until turned on in Settings.
         com.shazan.airbridge.phone.PhoneRelay.init(this)
+        // These three have no Settings row any more, so one left on could not be turned off.
+        com.shazan.airbridge.clipboard.Screenshots.forget()
+        com.shazan.airbridge.mirror.MirrorTrust.setWanted(this, false)
+        com.shazan.airbridge.phone.unlock.PhoneUnlock.retire(this)
         // Input half: routes control messages from PeerBus even before the accessibility service is on.
         InputRouter.install(this)
         // Accessibility services that an update dropped: put back, or one tap to turn on.

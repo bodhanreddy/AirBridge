@@ -108,6 +108,12 @@ object PhoneUnlock {
         if (::app.isInitialized) worker.post { pushAll() }
     }
 
+    /** Turns unlocking off and throws the stored locks away. */
+    fun retire(ctx: Context) {
+        if (allowed(ctx)) setAllowed(ctx, false)
+        UnlockVault.Slot.values().forEach { UnlockVault.clear(ctx, it) }
+    }
+
     fun read(ctx: Context = app): Lock {
         val km = ctx.getSystemService(KeyguardManager::class.java)
         val pm = ctx.getSystemService(PowerManager::class.java)
