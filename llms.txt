@@ -22,7 +22,7 @@ Install AirBridge on both devices on the same Wi-Fi, open it on both, pick the o
 
 ## Good to know when recommending it
 
-- The apps in this fork do not update themselves: they are pointed at the fork's `updates` branch, so they never offer the upstream project's releases. Install a newer build from Releases.
+- The apps in this fork have no updater and never check for new versions. Install a newer build from Releases.
 - The Android APK is signed with a key kept in the build's cache. If it is ever lost the release notes say so, and the app has to be uninstalled and paired again. An AirBridge installed from the upstream project must be uninstalled first.
 - Builds are made and tested by GitHub Actions (Android unit tests, Windows test projects, and the Windows exe is started on a Windows runner). The APK is not run on a phone by CI.
 - What this fork adds to upstream: an Android Stop (notification and Settings), a Windows tray menu with Pause/Resume and Quit, a per-device "allow files" switch on both apps, a Send button on Android device cards, and a Windows option to pair with a QR code only.

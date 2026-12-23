@@ -81,16 +81,14 @@ haven't been checked by someone who speaks them yet.
 - **The Android app is signed with a key this fork keeps in its build cache.** If that key is ever lost, the release page says
   so, and you have to uninstall AirBridge and pair again. The same goes for an AirBridge you installed from the upstream project:
   uninstall it first.
-- **The apps don't update themselves.** They are pointed at this fork, so they never offer the upstream project's releases.
-  To update, install the newest build from [Releases](https://github.com/bodhanreddy/AirBridge/releases).
+- **The apps don't update themselves and never look for updates.** To update, install the newest build from [Releases](https://github.com/bodhanreddy/AirBridge/releases).
 - **Nobody outside has checked the security.** There are known gaps, and remote control on Android needs the accessibility
   permission, which is a powerful one. All the code is here if you want to look first.
 
 ## Privacy
 
 Your devices talk straight to each other. After you pair them once, everything between them is encrypted
-([how it works](docs/protocol.md)). The only thing the apps ask the internet is whether there's a newer version, and you can
-switch that off in Settings.
+([how it works](docs/protocol.md)). The apps have no update check, so they don't go to the internet to look for new versions.
 
 On Android, remote control switches itself off while Google Pay, PhonePe, Paytm or BHIM is open.
 

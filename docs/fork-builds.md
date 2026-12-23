@@ -46,5 +46,5 @@ uninstall it first and pair again.
 
 ## Updates
 
-The apps in this fork do not update themselves. They are pointed at this fork's (empty) `updates` branch, so they never offer the
-upstream project's releases, which would replace these changes. To get a newer build, install the new file from a later run.
+The apps in this fork have no updater: they never check for new versions, so they can't offer the upstream project's releases,
+which would replace these changes. To get a newer build, install the new file from a later run.
