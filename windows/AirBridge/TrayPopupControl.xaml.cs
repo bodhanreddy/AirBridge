@@ -59,15 +59,7 @@ namespace AirBridge
             }
             AirBridge.AirWeb.AirWebHost.StateChanged += QueueRefresh;
             App.PairRequestsChanged += QueueRefresh;
-            Update.Updater.Changed += QueueUpdate;
-            UpdateSwitch.IsChecked = UiSettings.UpdateCheck;
             LanguageNow.Text = LanguageName(Words.Chosen);
-            UpdateSwitch.Click += (_, _) =>
-            {
-                UiSettings.UpdateCheck = UpdateSwitch.IsChecked == true;
-                if (UiSettings.UpdateCheck) _ = Update.Updater.Look(); else Update.Updater.Later();
-            };
-            ShowUpdate();
         }
 
         private static string LanguageName(string code) => code.Length == 0 ? Words.T("Same as Windows") : Words.Choices.First(x => x.Code == code).Name;
@@ -84,56 +76,12 @@ namespace AirBridge
             menu.IsOpen = true;
         }
 
-        private void QueueUpdate() => Dispatcher.BeginInvoke(new Action(ShowUpdate));
-
-        private ProgressBar? _updateBar;
-
-        /// <summary>"AirBridge 3.5 is ready": a small card above everything else, gone with its ✕ until the next start.</summary>
-        private void ShowUpdate()
-        {
-            var s = Update.Updater.Now;
-            if (s.Phase == Update.Updater.Phase.Loading && _updateBar != null) { _updateBar.Value = s.Part; return; }
-            _updateBar = null;
-            if (s.Phase == Update.Updater.Phase.None || s.Release == null) { UpdatePanel.Content = null; return; }
-            var sp = new StackPanel();
-            var head = new DockPanel();
-            var x = new Button { Content = "\uE711", Style = St("AB.Button.Icon"), FontSize = 10, Width = 26, Height = 26, MinHeight = 26, Margin = new Thickness(6, -6, -8, -4), ToolTip = Words.T("Not now") };
-            System.Windows.Automation.AutomationProperties.SetName(x, Words.T("Not now"));
-            x.Click += (_, _) => Update.Updater.Later();
-            DockPanel.SetDock(x, Dock.Right);
-            if (s.Phase != Update.Updater.Phase.Installing) head.Children.Add(x);
-            head.Children.Add(new TextBlock
-            {
-                Style = St("AB.Text"), FontWeight = FontWeights.SemiBold,
-                Text = s.Phase switch
-                {
-                    Update.Updater.Phase.Loading => Words.T("Getting AirBridge {0}", s.Release.Version),
-                    Update.Updater.Phase.Installing => Words.T("Installing AirBridge {0}. It opens again by itself.", s.Release.Version),
-                    Update.Updater.Phase.Failed => Words.T("The update didn't work"),
-                    _ => Words.T("AirBridge {0} is ready", s.Release.Version),
-                },
-            });
-            sp.Children.Add(head);
-            string text = s.Phase == Update.Updater.Phase.Failed ? s.Why : s.Phase == Update.Updater.Phase.Ready ? s.Release.Notes : "";
-            if (text.Length > 0) sp.Children.Add(new TextBlock { Text = text, Style = St("AB.Text.Caption"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
-            if (s.Phase == Update.Updater.Phase.Loading)
-                sp.Children.Add(_updateBar = new ProgressBar { Style = St("AB.Progress"), Maximum = 1, Value = s.Part, Margin = new Thickness(0, 10, 0, 2) });
-            else if (s.Phase != Update.Updater.Phase.Installing)
-            {
-                var go = new Button { Content = s.Phase == Update.Updater.Phase.Failed ? Words.T("Try again") : Words.T("Update ({0} MB)", s.Release.Size / 1048576), Style = St("AB.Button.Primary"), MinHeight = 30, Padding = new Thickness(14, 0, 14, 0), Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-                go.Click += (_, _) => _ = Update.Updater.Update();
-                sp.Children.Add(go);
-            }
-            UpdatePanel.Content = new Border { Background = Res("AB.Fill"), BorderBrush = Res("AB.Border"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 14), Margin = new Thickness(0, 0, 0, 12), Child = sp };
-        }
-
         /// <summary>Lets go of the services' events, so a thrown-away popup can be freed (it is built on demand).</summary>
         public void Detach()
         {
             if (App.Peers != null) { App.Peers.StateChanged -= QueueRefresh; App.Peers.TransfersChanged -= QueueRefresh; }
             AirBridge.AirWeb.AirWebHost.StateChanged -= QueueRefresh;
             App.PairRequestsChanged -= QueueRefresh;
-            Update.Updater.Changed -= QueueUpdate;
         }
 
         /// <summary>Any thread: coalesces bursts into one refresh on the dispatcher.</summary>
@@ -179,7 +127,6 @@ namespace AirBridge
             AirWebDot.Visibility = AirBridge.AirWeb.AirWebHost.IsOn ? Visibility.Visible : Visibility.Collapsed;
 
             DropShelfSwitch.IsChecked = AirBridge.Drop.DropSettings.ShelfEnabled;
-            AutoHideSwitch.IsChecked = AirBridge.Drop.DropSettings.AutoHideFinished;
             PreviewSwitch.IsChecked = UiSettings.SpacePreview;
             NotifsSwitch.IsChecked = Phone.PhoneSettings.ShowNotifs;
             CallsSwitch.IsChecked = Phone.PhoneSettings.ShowCalls;
@@ -200,7 +147,6 @@ namespace AirBridge
             GlassRow.Visibility = UiKit.GlassSupported ? Visibility.Visible : Visibility.Collapsed;
             GlassSwitch.IsChecked = UiSettings.Glass;
             CaptureKeysSwitch.IsChecked = UiSettings.CaptureKeyboard;
-            HomeKeysSwitch.IsChecked = UiSettings.ShortcutsLikeThisPc;
 
             // control / lease status
             string? control = peers.ControlStatus;
@@ -639,7 +585,6 @@ namespace AirBridge
 
         private void ToggleGlass_Click(object sender, RoutedEventArgs e) => UiSettings.Glass = GlassSwitch.IsChecked == true;
         private void ToggleCaptureKeys_Click(object sender, RoutedEventArgs e) => UiSettings.CaptureKeyboard = CaptureKeysSwitch.IsChecked == true;
-        private void ToggleHomeKeys_Click(object sender, RoutedEventArgs e) => UiSettings.ShortcutsLikeThisPc = HomeKeysSwitch.IsChecked == true;
 
         private void ToggleQrOnly_Click(object sender, RoutedEventArgs e) => NetSettings.QrOnlyPairing = QrOnlySwitch.IsChecked == true;
 
@@ -658,12 +603,6 @@ namespace AirBridge
         private void TogglePreview_Click(object sender, RoutedEventArgs e)
         {
             UiSettings.SpacePreview = !UiSettings.SpacePreview;
-            Refresh();
-        }
-
-        private void ToggleCardAutoHide_Click(object sender, RoutedEventArgs e)
-        {
-            AirBridge.Drop.DropSettings.AutoHideFinished = !AirBridge.Drop.DropSettings.AutoHideFinished;
             Refresh();
         }
 
