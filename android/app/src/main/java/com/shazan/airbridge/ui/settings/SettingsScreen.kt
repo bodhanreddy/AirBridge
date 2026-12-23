@@ -80,8 +80,6 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
     val scope = rememberCoroutineScope()
     val myName by Identity.nameFlow.collectAsState()
 
-    var invertX by remember { mutableStateOf(prefs.getBoolean("INVERT_X", false)) }
-    var invertY by remember { mutableStateOf(prefs.getBoolean("INVERT_Y", false)) }
     var bubble by remember { mutableStateOf(prefs.getBoolean(FloatingBubble.PREF_ENABLED, true)) }
     var autoConnect by remember { mutableStateOf(prefs.getBoolean(WsClient.PREF_AUTO_CONNECT, true)) }
     var visible by remember { mutableStateOf(prefs.getBoolean(NearbyTransport.PREF_VISIBLE, false)) }
@@ -89,7 +87,6 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
     var pickingLanguage by remember { mutableStateOf(false) }
     var language by remember { mutableStateOf(AppLanguage.current(ctx)) }
 
-    val canWriteSettings = remember(resumeTick) { Settings.System.canWrite(ctx) }
     val hasOverlay = remember(resumeTick) { Settings.canDrawOverlays(ctx) }
     // Back from the overlay settings with it granted: show the bubble now.
     LaunchedEffect(hasOverlay) { if (hasOverlay && AirBridgeService.isRunning) AirBridgeService.start(ctx, AirBridgeService.ACTION_REFRESH_BUBBLE) }
@@ -234,30 +231,7 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
             SectionHeader(stringResource(R.string.remote_control))
             AbCard {
                 com.shazan.airbridge.ui.settings.RemoteControlServiceRows()
-                RowDivider()
-                SwitchRow(stringResource(R.string.invert_x), null, invertX, { invertX = it; prefs.edit().putBoolean("INVERT_X", it).apply() })
-                RowDivider()
-                SwitchRow(stringResource(R.string.invert_y), null, invertY, { invertY = it; prefs.edit().putBoolean("INVERT_Y", it).apply() })
-                // Only where OemGestureSwitches has verified keys for this manufacturer.
-                if (com.shazan.airbridge.control.trackpad.OsGestureGuard.switchAvailable) {
-                    var osGesturesOff by remember { mutableStateOf(com.shazan.airbridge.control.trackpad.OsGestureGuard.switchEnabled(prefs)) }
-                    RowDivider()
-                    SwitchRow(
-                        stringResource(R.string.os_gestures_off),
-                        if (canWriteSettings) stringResource(R.string.os_gestures_off_sub) else stringResource(R.string.needs_modify_settings),
-                        osGesturesOff,
-                        { on ->
-                            osGesturesOff = on
-                            prefs.edit().putBoolean(com.shazan.airbridge.control.trackpad.OsGestureGuard.PREF_SWITCHES_OFF, on).apply()
-                            if (on && !canWriteSettings) open(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${ctx.packageName}")))
-                        },
-                    )
-                }
             }
-
-            com.shazan.airbridge.ui.settings.MirrorTrustSection()
-
-            com.shazan.airbridge.ui.settings.UnlockSection()
 
             SectionHeader(stringResource(R.string.pp_title))
             AbCard {
@@ -274,27 +248,12 @@ internal fun SettingsScreen(tab: Boolean, onBack: () -> Unit, onOpenLinkDebug: (
                         open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
                     }
                 }
-                // The one-time step that needs a computer. Its natural home: right under the switch it makes work properly.
-                RowDivider()
-                val secureOk = remember(resumeTick) { com.shazan.airbridge.payment.PaymentPause.canSwitchSecurely(ctx) }
-                InfoRow(title = stringResource(R.string.pp_secure), subtitle = stringResource(R.string.pp_secure_sub), trailing = {
-                    if (secureOk) StatusChip(stringResource(R.string.allowed), ChipTone.SUCCESS)
-                    else TextButton(onClick = onOpenGuide, modifier = Modifier.height(Dimens.touch)) { Text(stringResource(R.string.auto_show_how)) }
-                })
             }
-
-            AdvancedSection()
 
             SectionHeader(stringResource(R.string.about))
             AbCard {
                 InfoRow(title = stringResource(R.string.about_version, BuildConfig.VERSION_NAME), subtitle = stringResource(R.string.about_sub),
                     modifier = Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onOpenLinkDebug() }) })
-                com.shazan.airbridge.update.UpdateSwitch()
-                RowDivider()
-                val sponsorUrl = stringResource(R.string.sponsor_url)
-                InfoRow(title = stringResource(R.string.pizza_title), subtitle = stringResource(R.string.pizza_sub), leading = { PizzaSlice() }, trailing = {
-                    TextButton(onClick = { com.shazan.airbridge.ui.common.openLink(ctx, sponsorUrl) }, modifier = Modifier.height(Dimens.touch)) { Text(stringResource(R.string.open)) }
-                })
             }
             Spacer(Modifier.height(Dimens.xl))
         }
