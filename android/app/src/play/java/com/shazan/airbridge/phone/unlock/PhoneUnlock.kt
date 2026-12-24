@@ -13,6 +13,7 @@ object PhoneUnlock {
     val caps: List<String> = emptyList()
 
     fun init(ctx: Context) {}
+    fun retire(ctx: Context) {}
     fun onMessage(peerId: String, m: JSONObject) {}
     fun onPeerReady(peerId: String) {}
     fun onPeerGone(peerId: String) {}

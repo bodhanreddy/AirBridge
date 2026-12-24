@@ -20,7 +20,7 @@
     <string name="setup_auto_short">Permite que AirBridge vuelva a activar el control remoto por sí solo después de una app de pago. Necesita una computadora, una sola vez.</string>
     <string name="setup_auto_why">Las apps bancarias y de pago se niegan a cobrar mientras el control remoto está activado. AirBridge lo desactiva cuando se abre una de ellas y lo activa de nuevo cuando sales, pero Android solo lo permite si le das a AirBridge un permiso especial. Solo una computadora puede darlo, y se hace una sola vez.</string>
     <string name="setup_auto_skip">AirBridge podrá seguir desactivando el control remoto para las apps de pago, pero no volver a activarlo. Después de pagar tendrás que activarlo tú mismo en la configuración de Accesibilidad. Tampoco podrá desactivarlo cuando ninguna de tus computadoras esté conectada.</string>
-    <string name="setup_auto_how">Toma unos 10 minutos con una computadora y un cable USB. Toca “Muéstrame cómo” y sigue los pasos. ¿Ahora no? Omítelo. Lo encontrarás cuando quieras en Configuración → Apps de pago.</string>
+    <string name="setup_auto_how">Toma unos 10 minutos con una computadora y un cable USB. Toca “Muéstrame cómo” y sigue los pasos. ¿Ahora no? Omítelo. Lo encontrarás cuando quieras en Configuración → Prepara AirBridge.</string>
     <string name="auto_show_how">Muéstrame cómo</string>
     <string name="guide_title">Volver a activar el control automáticamente</string>
     <string name="guide_status_todo">Sin configurar</string>
@@ -58,6 +58,6 @@
     <string name="trouble_1">“No se encontró ningún dispositivo”: prueba con otro cable u otro puerto USB, desbloquea el teléfono y pon su modo USB en Transferencia de archivos. Luego escribe esta línea y presiona Intro. Tu teléfono debería aparecer en la lista:</string>
     <string name="trouble_2">“Unauthorized”: mira tu teléfono y toca Permitir en la pregunta de depuración por USB.</string>
     <string name="trouble_3">“SecurityException” en teléfonos Xiaomi, Redmi o POCO: en Opciones para desarrolladores activa también “Depuración por USB (Configuración de seguridad)” y escribe la línea otra vez.</string>
-    <string name="guide_where">Puedes volver aquí cuando quieras: Configuración → Apps de pago → Volver a activar el control automáticamente.</string>
+    <string name="guide_where">Puedes volver aquí cuando quieras: Configuración → Prepara AirBridge.</string>
     <string name="guide_not_now">Ahora no</string>
 </resources>

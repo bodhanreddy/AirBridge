@@ -21,9 +21,6 @@
                 <TextBlock x:Name="NetGlyph" DockPanel.Dock="Right" Style="{StaticResource AB.Glyph}" Text="&#xE701;" FontSize="11" Margin="0,0,5,0" Foreground="{StaticResource AB.MutedForeground}"/>
             </DockPanel>
 
-            <!-- a new version -->
-            <ContentControl x:Name="UpdatePanel" Focusable="False"/>
-
             <!-- devices that want to pair -->
             <StackPanel x:Name="PairPanel"/>
 
@@ -305,20 +302,6 @@
                     <CheckBox Grid.Column="1" x:Name="PreviewSwitch" Style="{StaticResource AB.Switch}" Click="TogglePreview_Click" VerticalAlignment="Center"
                               AutomationProperties.Name="{w:T 'Preview with Space'}"/>
                 </Grid>
-                <Grid Margin="1,0,0,14">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel><TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Tidy up finished transfers'}"/>
-                        <TextBlock Style="{StaticResource AB.Text.Caption}" Text="{w:T 'Hide their cards after 5 seconds'}"/></StackPanel>
-                    <CheckBox Grid.Column="1" x:Name="AutoHideSwitch" Style="{StaticResource AB.Switch}" Click="ToggleCardAutoHide_Click" VerticalAlignment="Center"
-                              AutomationProperties.Name="{w:T 'Tidy up finished transfers'}"/>
-                </Grid>
-                <Grid Margin="1,0,0,14">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel><TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Tell me about new versions'}"/>
-                        <TextBlock Style="{StaticResource AB.Text.Caption}" Text="{w:T 'Looks when AirBridge starts. Nothing about you or this PC is sent'}"/></StackPanel>
-                    <CheckBox Grid.Column="1" x:Name="UpdateSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center"
-                              AutomationProperties.Name="{w:T 'Tell me about new versions'}"/>
-                </Grid>
                 <Button Style="{StaticResource AB.Button.Pill}" Margin="0,0,0,6" Click="OpenNetworkCheck_Click" HorizontalAlignment="Stretch"
                         AutomationProperties.Name="{w:T 'Can\'t find a device? Network check'}">
                     <StackPanel Orientation="Horizontal">
@@ -374,13 +357,6 @@
                         <TextBlock Style="{StaticResource AB.Text.Caption}" Text="{w:T 'The Windows key, Alt+Tab and every shortcut go to the computer you\'re controlling'}" TextWrapping="Wrap"/></StackPanel>
                     <CheckBox Grid.Column="1" x:Name="CaptureKeysSwitch" Style="{StaticResource AB.Switch}" Click="ToggleCaptureKeys_Click" VerticalAlignment="Center"
                               AutomationProperties.Name="{w:T 'Capture keyboard in full screen'}"/>
-                </Grid>
-                <Grid Margin="1,0,0,14">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel><TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Shortcuts like this PC'}"/>
-                        <TextBlock Style="{StaticResource AB.Text.Caption}" Text="{w:T 'Ctrl+C copies on a Mac too. Off: keys as printed'}" TextWrapping="Wrap"/></StackPanel>
-                    <CheckBox Grid.Column="1" x:Name="HomeKeysSwitch" Style="{StaticResource AB.Switch}" Click="ToggleHomeKeys_Click" VerticalAlignment="Center"
-                              AutomationProperties.Name="{w:T 'Shortcuts like this PC'}"/>
                 </Grid>
             </StackPanel>
         </StackPanel>
