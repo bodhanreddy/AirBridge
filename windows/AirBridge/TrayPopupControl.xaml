@@ -187,23 +187,17 @@
 
             <!-- tools -->
             <Grid Margin="0,0,0,10">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="1.18*"/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <Button Style="{StaticResource AB.Button.Pill}" Margin="0,0,6,0" Click="OpenArrangement_Click" ToolTip="{w:T 'Arrange where your devices sit around this screen'}" AutomationProperties.Name="{w:T 'Display arrangement'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource AB.Glyph}" Text="{StaticResource AB.G.Display}" FontSize="12" Margin="0,0,6,0"/>
                         <TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Displays'}" FontSize="12" TextWrapping="NoWrap"/>
                     </StackPanel>
                 </Button>
-                <Button Grid.Column="1" Style="{StaticResource AB.Button.Pill}" Margin="0,0,6,0" Click="OpenFilters_Click" ToolTip="{w:T 'Choose what clipboard content is shared'}" AutomationProperties.Name="{w:T 'Clipboard filters'}">
+                <Button Grid.Column="1" Style="{StaticResource AB.Button.Pill}" Margin="0" Click="OpenFilters_Click" ToolTip="{w:T 'Choose what clipboard content is shared'}" AutomationProperties.Name="{w:T 'Clipboard filters'}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource AB.Glyph}" Text="{StaticResource AB.G.Clipboard}" FontSize="12" Margin="0,0,6,0"/>
                         <TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Clipboard'}" FontSize="12" TextWrapping="NoWrap"/>
-                    </StackPanel>
-                </Button>
-                <Button Grid.Column="2" Style="{StaticResource AB.Button.Pill}" Margin="0" Click="OpenScreenTime_Click" ToolTip="{w:T 'Screen time on all your devices'}" AutomationProperties.Name="{w:T 'Screen Time'}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource AB.Glyph}" Text="&#xE823;" FontSize="12" Margin="0,0,6,0"/>
-                        <TextBlock Style="{StaticResource AB.Text}" Text="{w:T 'Screen Time'}" FontSize="12" TextWrapping="NoWrap"/>
                     </StackPanel>
                 </Button>
             </Grid>

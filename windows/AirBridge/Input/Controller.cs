@@ -172,6 +172,7 @@ namespace AirBridge.Input
             _stopping = false;
             RebuildPortals();
             Layout.Changed += RebuildPortals;
+            UiSettings.SpacePreviewChanged += PostSyncHooks;
             Layout.Changed += Layout.TellPhones;
 
             _sender = new Thread(SenderMain) { IsBackground = true, Name = "AirBridge input sender", Priority = ThreadPriority.AboveNormal };
@@ -186,6 +187,7 @@ namespace AirBridge.Input
         public void Stop()
         {
             Layout.Changed -= RebuildPortals;
+            UiSettings.SpacePreviewChanged -= PostSyncHooks;
             Layout.Changed -= Layout.TellPhones;
             var t = _hookThread;
             if (t != null)
@@ -324,6 +326,7 @@ namespace AirBridge.Input
                 }
                 _map = new PortalMap(portals.ToArray(), mons, LayoutData.ThresholdFor(settings.CaptureStrength), settings.CaptureRequireAlt);
             }
+            PostSyncHooks();
         }
 
         private void Post(Action a)
@@ -348,8 +351,7 @@ namespace AirBridge.Input
             DpiBootstrap.EnterThread();
             NativeMethods.PeekMessage(out _, IntPtr.Zero, 0, 0, NativeMethods.PM_NOREMOVE); // create the queue
             _hookThreadId = NativeMethods.GetCurrentThreadId();
-            InstallHooks();
-            InstallRawInput();
+            SyncHooks();
             _hookReady.Set();
 
             while (NativeMethods.GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
@@ -422,13 +424,46 @@ namespace AirBridge.Input
             if (_rawBuf != IntPtr.Zero) { Marshal.FreeHGlobal(_rawBuf); _rawBuf = IntPtr.Zero; }
         }
 
-        private void InstallHooks()
+        private void PostSyncHooks() => Post(SyncHooks);
+
+        /// <summary>Hook thread. A global hook sees every input on this PC, so each one is in only while something needs it:
+        /// the mouse while there is an edge to cross or the keyboard is elsewhere, the keyboard also for Space to preview.</summary>
+        private void SyncHooks()
         {
+            bool control = _map.Portals.Length > 0 || _remote || _lend != null;
+            bool keys = control || UiSettings.SpacePreview;
             IntPtr hMod = NativeMethods.GetModuleHandle(null);
-            _mouseHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_MOUSE_LL, _mouseProc, hMod, 0);
-            _kbHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_KEYBOARD_LL, _kbProc, hMod, 0);
-            if (_mouseHook == IntPtr.Zero || _kbHook == IntPtr.Zero)
-                Debug.WriteLine($"SetWindowsHookEx failed: {Marshal.GetLastWin32Error()}");
+
+            if (keys && _kbHook == IntPtr.Zero)
+            {
+                // Whatever was held when the hook last saw it may have been released since.
+                Array.Clear(_localHeld);
+                Array.Clear(_suppressUp);
+                _physLCtrl = _physRCtrl = _physLAlt = _physRAlt = false;
+                _kbHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_KEYBOARD_LL, _kbProc, hMod, 0);
+                if (_kbHook == IntPtr.Zero) Debug.WriteLine($"SetWindowsHookEx failed: {Marshal.GetLastWin32Error()}");
+            }
+            else if (!keys && _kbHook != IntPtr.Zero)
+            {
+                NativeMethods.UnhookWindowsHookEx(_kbHook);
+                _kbHook = IntPtr.Zero;
+            }
+
+            if (control && _mouseHook == IntPtr.Zero)
+            {
+                Array.Clear(_localBtn);
+                Array.Clear(_suppressBtnUp);
+                _mouseHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_MOUSE_LL, _mouseProc, hMod, 0);
+                if (_mouseHook == IntPtr.Zero) Debug.WriteLine($"SetWindowsHookEx failed: {Marshal.GetLastWin32Error()}");
+                InstallRawInput();
+            }
+            else if (!control && _mouseHook != IntPtr.Zero)
+            {
+                Unpin();
+                NativeMethods.UnhookWindowsHookEx(_mouseHook);
+                _mouseHook = IntPtr.Zero;
+                UninstallRawInput();
+            }
         }
 
         private void UninstallHooks()
@@ -442,7 +477,8 @@ namespace AirBridge.Input
         private void Rehook()
         {
             UninstallHooks();
-            InstallHooks();
+            UninstallRawInput();
+            SyncHooks();
         }
 
         private IntPtr MouseHook(int nCode, IntPtr wParam, IntPtr lParam)
@@ -508,6 +544,7 @@ namespace AirBridge.Input
                 _escDowns.Clear();
                 _lendMoved = 0; _lendMovedAt = 0; _lendTold = false;
                 _lend = new Lend(peerId, holder);
+                SyncHooks();
                 AirBridge.Net.Log.Info($"keyboard: typing here goes to {ControlState.NameOf(peerId)}");
             });
         }
@@ -525,6 +562,7 @@ namespace AirBridge.Input
                 Enqueue(new Ev(K.Key, l.To, I: vk, J: (int)(scan & 0xFF), Flags: Kf((scan & 0xFF00) != 0, true, false, id >= 256), Mods: Mods(), S: l.For));
             }
             _lend = null;
+            PostSyncHooks(); // posted: this can run inside a hook
             AirBridge.Net.Log.Info("keyboard: types here again");
         }
 
@@ -1182,6 +1220,7 @@ namespace AirBridge.Input
             _carryFiles = null;
             DropCatcher.Carrying = false;
             _remote = false;
+            PostSyncHooks();
             _portal = null;
             _esc = null;
             _activePeer = null;
@@ -1547,7 +1586,7 @@ namespace AirBridge.Input
                     bool moved = pos.x != _idleLastPos.x || pos.y != _idleLastPos.y;
                     _idleMisses = moved && events == _idleHookEvents ? _idleMisses + 1 : 0;
                     _idleLastPos = pos;
-                    if (_idleMisses >= 2 && now - _lastRehookMs > 5000)
+                    if (_mouseHook != IntPtr.Zero && _idleMisses >= 2 && now - _lastRehookMs > 5000)
                     {
                         _idleMisses = 0;
                         _lastRehookMs = now;

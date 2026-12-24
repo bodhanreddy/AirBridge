@@ -606,8 +606,6 @@ namespace AirBridge
             Refresh();
         }
 
-        private void OpenScreenTime_Click(object sender, RoutedEventArgs e) { RequestClose?.Invoke(); ScreenTimeWindow.ShowWindow(); }
-
         private void OpenPhoneNotifs_Click(object sender, RoutedEventArgs e) { RequestClose?.Invoke(); Phone.PhoneNotifsWindow.ShowWindow(); }
 
         private void TogglePhoneNotifs_Click(object sender, RoutedEventArgs e)
