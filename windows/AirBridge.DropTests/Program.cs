@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using AirBridge;
 using AirBridge.Drop;
 using AirBridge.Net;
 
@@ -27,6 +28,7 @@ internal static class Program
     private static int Main()
     {
         Environment.SetEnvironmentVariable("AIRBRIDGE_DATA_DIR", Path.Combine(Path.GetTempPath(), "airbridge-droptests"));
+        Swap();
         Layout();
         Files();
         Text();
@@ -226,5 +228,48 @@ internal static class Program
         Check(iv.State == TransferState.Done && iv.Saved.Count == 1 && iv.Done == 10, "saved paths on finish");
         Thread.Sleep(600);
         Check(changed > 0, "Changed raised");
+    }
+
+    private static void Swap()
+    {
+        string dir = Directory.CreateTempSubdirectory("airbridge-swap").FullName;
+        string source = Path.Combine(dir, "download.exe"), target = Path.Combine(dir, "AirBridge.exe");
+        bool NoLeftovers() => Directory.GetFiles(dir, "*.new").Length == 0;
+        void Reset() { File.WriteAllText(source, "new build"); File.WriteAllText(target, "old build"); }
+        bool Fails(Action a) { try { a(); return false; } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { return true; } }
+
+        Reset();
+        string steps = "";
+        InstallSwap.Replace(source, target,
+            () => steps += "stop(" + File.ReadAllText(target) + "," + Directory.GetFiles(dir, "*.new").Length + ") ",
+            () => steps += "extras(" + File.ReadAllText(target) + ")");
+        Check(File.ReadAllText(target) == "new build" && NoLeftovers(), "install swaps in the new exe and leaves no .new file");
+        Check(steps == "stop(old build,1) extras(old build)", "the copy is made before the app is closed, and the exe is swapped last: " + steps);
+
+        Reset();
+        bool stopped = false;
+        Check(Fails(() => InstallSwap.Replace(source + ".missing", target, () => stopped = true, () => { })), "a copy that fails is reported");
+        Check(!stopped && File.ReadAllText(target) == "old build" && NoLeftovers(), "a copy that fails closes nothing and changes nothing");
+
+        Reset();
+        Check(Fails(() => InstallSwap.Replace(source, target, () => { }, () => throw new IOException("disk full"))), "failing extras are reported");
+        Check(File.ReadAllText(target) == "old build" && NoLeftovers(), "failing extras keep the old exe, so the next run tries again");
+
+        File.Delete(target);
+        InstallSwap.Replace(source, target, () => { }, () => { });
+        Check(File.ReadAllText(target) == "new build", "first install");
+
+        File.Delete(target);
+        Directory.CreateDirectory(target); // something that cannot be replaced
+        Check(Fails(() => InstallSwap.Replace(source, target, () => { }, () => { }, tries: 1, waitMs: 1)) && NoLeftovers(), "a swap that cannot happen is reported and tidied up");
+        Directory.Delete(target);
+
+        string stale = target + ".999.new", recent = target + ".998.new";
+        File.WriteAllText(stale, "x"); File.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddDays(-2));
+        File.WriteAllText(recent, "x");
+        Reset();
+        InstallSwap.Replace(source, target, () => { }, () => { });
+        Check(!File.Exists(stale) && File.Exists(recent), "an abandoned .new file is removed, another installer's is left alone");
+        Directory.Delete(dir, true);
     }
 }

@@ -1654,5 +1654,6 @@
 "⌘Q: quit the app": "⌘Q: die App beenden",
 "⌘Tab, ⌘Space and every other shortcut go to {0}.": "⌘Tab, ⌘Leertaste und alle anderen Kurzbefehle gehen an {0}.",
 "⌘Tab, ⌘Space and every shortcut go to the computer you're controlling": "⌘Tab, ⌘Leertaste und alle Kurzbefehle gehen an den gesteuerten Computer",
-"⌘Tab: switch apps": "⌘Tab: App wechseln"
+"⌘Tab: switch apps": "⌘Tab: App wechseln",
+"AirBridge couldn't install the update. Your previous version was started instead.": "AirBridge konnte das Update nicht installieren. Stattdessen wurde deine vorherige Version gestartet."
 }

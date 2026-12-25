@@ -49,30 +49,51 @@ namespace AirBridge
             if (me == null) return false;
             if (string.Equals(Path.GetFullPath(me), Path.GetFullPath(Exe), StringComparison.OrdinalIgnoreCase)) return false;
 
+            bool installing = false, swapped = false;
             try
             {
                 Version? installed = InstalledVersion();
                 // Also a different build of the same version (a fixed exe re-released under one number): never keep running the old one.
                 if (installed == null || installed < MyVersion || (installed == MyVersion && !SameFile(me, Exe)) || args.Contains("--reinstall"))
                 {
-                    StopInstalled();
+                    installing = true;
                     Directory.CreateDirectory(Dir);
-                    CopyWithRetry(me, Exe);
-                    UnpackExtras();
-                    Shortcuts();
-                    RegisterUninstall();
+                    InstallSwap.Replace(me, Exe, StopInstalled, UnpackExtras);
+                    swapped = true;
+                    // The new build is in place: a shortcut or registry entry that fails must not undo that.
+                    try { Shortcuts(); RegisterUninstall(); }
+                    catch (Exception ex) { Log.Warn($"Installed, but not fully registered: {ex.Message}"); }
                     Log.Info($"Installed {MyVersion} to {Dir}" + (installed != null ? $" (was {installed})" : ""));
                 }
-                string passOn = string.Join(" ", args.Where(a => a != "--reinstall").Select(a => $"\"{a}\""));
-                Process.Start(new ProcessStartInfo(Exe, passOn) { UseShellExecute = false, WorkingDirectory = Dir });
+                StartInstalled(args);
                 return true;
             }
             catch (Exception ex)
             {
-                // Can't install (a locked folder, a full disk): run from where it is rather than not at all.
-                Log.Warn($"Install failed, running from {me}: {ex.Message}");
+                Log.Warn($"Install failed: {ex.Message}");
+                // An update that did not go in: go back to the installed copy, not on from a temporary folder.
+                if (installing && !swapped && File.Exists(Exe))
+                {
+                    try
+                    {
+                        StopInstalled(); // the one that started this update must be gone, or the next one just hands off to it
+                        StartInstalled(args);
+                        MessageBox.Show(Words.T("AirBridge couldn't install the update. Your previous version was started instead.") + "\n\n" + ex.Message,
+                                        "AirBridge", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return true;
+                    }
+                    catch (Exception again) { Log.Warn($"The installed copy did not start either: {again.Message}"); }
+                }
+                // A first install that fails (a locked folder, a full disk): run from where it is rather than not at all.
+                Log.Warn($"Running from {me}");
                 return false;
             }
+        }
+
+        private static void StartInstalled(string[] args)
+        {
+            string passOn = string.Join(" ", args.Where(a => a != "--reinstall").Select(a => $"\"{a}\""));
+            Process.Start(new ProcessStartInfo(Exe, passOn) { UseShellExecute = false, WorkingDirectory = Dir });
         }
 
         /// <summary>Same size and same first and last megabyte: the same build (cheap enough to run on every start from Downloads).</summary>
@@ -116,15 +137,6 @@ namespace AirBridge
                 }
                 catch { }
                 finally { p.Dispose(); }
-            }
-        }
-
-        private static void CopyWithRetry(string from, string to)
-        {
-            for (int i = 0; ; i++)
-            {
-                try { File.Copy(from, to, overwrite: true); return; }
-                catch (IOException) when (i < 10) { Thread.Sleep(300); }
             }
         }
 
