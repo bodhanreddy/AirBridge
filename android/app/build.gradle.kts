@@ -20,6 +20,8 @@ android {
         targetSdk = 36
         versionCode = 30601
         versionName = "3.6.1"
+        // The run number of the GitHub build, so the app can tell a newer release from its own. 0 for any other build: no update check.
+        buildConfigField("int", "BUILD_NUMBER", providers.environmentVariable("ForkBuild").orElse("0").get())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

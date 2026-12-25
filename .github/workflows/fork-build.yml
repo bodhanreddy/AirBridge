@@ -17,6 +17,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  ForkBuild: ${{ github.run_number }} # built into both apps, which offer any release build-<n> with a higher number
+
 jobs:
   android:
     runs-on: ubuntu-latest

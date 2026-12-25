@@ -33,6 +33,7 @@ internal static class Program
         Hud();
         Background();
         Board();
+        Update();
         Console.WriteLine($"{_checks} checks, {_failures} failures");
         return _failures == 0 ? 0 : 1;
     }
@@ -200,6 +201,20 @@ internal static class Program
         Check(TransferText.Finished(v) == "Sent · 1 GB · 22 s", "finished line");
         Check(TransferText.Finished(v with { Incoming = true, Elapsed = 0 }) == "Received · 1 GB", "no time when unknown");
         Check(HudCorner.TopLeft.IsTop() && HudCorner.TopLeft.IsLeft() && !HudCorner.BottomRight.IsTop() && HudCorner.BottomLeft.Title() == "Bottom left", "corners");
+    }
+
+    private static void Update()
+    {
+        string sum = new('a', 64);
+        string Json(string tag, string digest) => "{\"tag_name\":\"" + tag + "\",\"assets\":[{\"name\":\"AirBridge-Windows-x64.exe\",\"size\":10,\"digest\":\""
+            + digest + "\",\"browser_download_url\":\"https://example.org/a.exe\"}]}";
+        AirBridge.Update.Release? Newer(string json, int mine = 20, string file = "AirBridge-Windows-x64.exe") => AirBridge.Update.LatestRelease.Newer(json, file, mine);
+        string good = Json("build-21", "sha256:" + sum);
+        Check(Newer(good) == new AirBridge.Update.Release(21, "https://example.org/a.exe", 10, sum), "a newer build is offered");
+        Check(Newer(good, 21) == null && Newer(good, 22) == null, "same or older build is not");
+        Check(Newer(good, 0) == null, "a local build is offered nothing");
+        Check(Newer(Json("v9.0.0", "sha256:" + sum)) == null && Newer(good, 20, "other.exe") == null && Newer(Json("build-21", "")) == null,
+            "other tags, a missing file and a missing checksum are ignored");
     }
 
     private static void Board()
