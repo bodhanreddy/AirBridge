@@ -1664,5 +1664,6 @@
 "⌘Q: quit the app": "⌘Q: ಆ್ಯಪ್‌ನಿಂದ ನಿರ್ಗಮಿಸಿ",
 "⌘Tab, ⌘Space and every other shortcut go to {0}.": "⌘Tab, ⌘Space ಮತ್ತು ಉಳಿದ ಎಲ್ಲಾ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು {0} ಗೆ ಹೋಗುತ್ತವೆ.",
 "⌘Tab, ⌘Space and every shortcut go to the computer you're controlling": "⌘Tab, ⌘Space ಮತ್ತು ಪ್ರತಿ ಶಾರ್ಟ್‌ಕಟ್ ನೀವು ನಡೆಸುವ ಕಂಪ್ಯೂಟರ್‌ಗೆ ಹೋಗುತ್ತವೆ",
-"⌘Tab: switch apps": "⌘Tab: ಆ್ಯಪ್ ಬದಲಿಸಿ"
+"⌘Tab: switch apps": "⌘Tab: ಆ್ಯಪ್ ಬದಲಿಸಿ",
+"AirBridge couldn't install the update. Your previous version was started instead.": "AirBridge ಅಪ್‌ಡೇಟ್ ಅನ್ನು ಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಬದಲಿಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಆವೃತ್ತಿಯನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ."
 }

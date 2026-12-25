@@ -1664,5 +1664,6 @@
 "⌘Q: quit the app": "⌘Q: 앱 종료",
 "⌘Tab, ⌘Space and every other shortcut go to {0}.": "⌘Tab, ⌘Space, 그 밖의 모든 단축키가 {0}(으)로 가요.",
 "⌘Tab, ⌘Space and every shortcut go to the computer you're controlling": "⌘Tab, ⌘Space, 모든 단축키가 제어 중인 컴퓨터로 가요",
-"⌘Tab: switch apps": "⌘Tab: 앱 전환"
+"⌘Tab: switch apps": "⌘Tab: 앱 전환",
+"AirBridge couldn't install the update. Your previous version was started instead.": "AirBridge에서 업데이트를 설치하지 못했습니다. 대신 이전 버전을 시작했습니다."
 }

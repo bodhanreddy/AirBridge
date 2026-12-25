@@ -1664,5 +1664,6 @@
 "⌘Q: quit the app": "⌘Q：退出应用",
 "⌘Tab, ⌘Space and every other shortcut go to {0}.": "⌘Tab、⌘空格键和其他所有快捷键都会发送到 {0}。",
 "⌘Tab, ⌘Space and every shortcut go to the computer you're controlling": "⌘Tab、⌘空格键和所有快捷键都会发送到你正在控制的电脑",
-"⌘Tab: switch apps": "⌘Tab：切换应用"
+"⌘Tab: switch apps": "⌘Tab：切换应用",
+"AirBridge couldn't install the update. Your previous version was started instead.": "AirBridge 无法安装更新。已改为启动之前的版本。"
 }

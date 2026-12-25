@@ -1664,5 +1664,6 @@
 "⌘Q: quit the app": "⌘Q: ஆப்பிலிருந்து வெளியேறு",
 "⌘Tab, ⌘Space and every other shortcut go to {0}.": "⌘Tab, ⌘Space மற்றும் பிற எல்லாக் குறுக்குவழிகளும் {0} க்குச் செல்லும்.",
 "⌘Tab, ⌘Space and every shortcut go to the computer you're controlling": "⌘Tab, ⌘Space மற்றும் எல்லாக் குறுக்குவழிகளும் நீங்கள் இயக்கும் கணினிக்குச் செல்லும்",
-"⌘Tab: switch apps": "⌘Tab: ஆப்ஸை மாற்று"
+"⌘Tab: switch apps": "⌘Tab: ஆப்ஸை மாற்று",
+"AirBridge couldn't install the update. Your previous version was started instead.": "AirBridge புதுப்பிப்பை நிறுவ முடியவில்லை. அதற்குப் பதிலாக உங்கள் முந்தைய பதிப்பு தொடங்கப்பட்டது."
 }
