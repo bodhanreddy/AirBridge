@@ -172,7 +172,8 @@ namespace AirBridge.Update
                 if (await Application.Current.Dispatcher.InvokeAsync(Busy)) { Show(stop, new(Phase.Failed, r, 0, BusyText())); return; }
                 if (!Show(stop, new(Phase.Installing, r))) return; // "Not now" at the last moment
                 Log.Info($"update: installing build {r.Build}");
-                Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, WorkingDirectory = Folder });
+                // --reinstall: every fork build has the same version number, so never let the installer think this one is older.
+                Process.Start(new ProcessStartInfo(file, "--reinstall") { UseShellExecute = false, WorkingDirectory = Folder });
                 _ = Application.Current.Dispatcher.BeginInvoke(new Action(() => Application.Current.Shutdown()));
             }
             catch (Exception) when (stop.IsCancellationRequested) { TryDelete(part); }
