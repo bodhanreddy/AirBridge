@@ -47,6 +47,8 @@ object Updater {
     private const val EVERY_MS = 10 * 60_000L
     private val ctx get() = ConnectionHub.app
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private const val PREF = "UPDATE_CHECK"
+    private val prefs get() = ctx.getSharedPreferences("AirBridgePrefs", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow<State>(State.None)
     val state: StateFlow<State> = _state
     private var found: LatestRelease.Release? = null
@@ -55,15 +57,23 @@ object Updater {
     /** The build the user said "Not now" to: not offered again until the next start. */
     private var dismissed = 0
 
+    /** The switch in Settings. Off also takes a card that is showing away. */
+    var on: Boolean
+        get() = prefs.getBoolean(PREF, true)
+        set(v) {
+            prefs.edit().putBoolean(PREF, v).apply()
+            if (v) { dismissed = 0; lookedAt = 0; look() } else { job?.cancel(); _state.value = State.None }
+        }
+
     /** Each time the app is opened. Quiet when there is nothing new or no internet. */
     fun look() {
         val now = SystemClock.elapsedRealtime()
-        if (_state.value != State.None || (lookedAt != 0L && now - lookedAt < EVERY_MS)) return
+        if (!on || _state.value != State.None || (lookedAt != 0L && now - lookedAt < EVERY_MS)) return
         lookedAt = now
         scope.launch {
             try {
                 val r = LatestRelease.newer(String(read(LATEST)), "AirBridge-Android.apk", BuildConfig.BUILD_NUMBER) ?: return@launch
-                if (r.build == dismissed || _state.value != State.None) return@launch
+                if (!on || r.build == dismissed || _state.value != State.None) return@launch
                 found = r
                 _state.value = State.Ready(r.build.toString(), r.size)
             } catch (e: Exception) { lookedAt = 0; Log.i(TAG, "no answer: ${e.javaClass.simpleName}") }

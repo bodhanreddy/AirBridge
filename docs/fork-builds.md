@@ -48,7 +48,7 @@ uninstall it first and pair again.
 
 Both apps ask GitHub for this fork's latest release (Android when the app is opened, Windows at start, once a day and when the popup
 opens) and offer it if its `build-<number>` is higher than their own. The download is checked against the size and SHA-256 that
-GitHub reports, and you confirm the install. Nothing is signed beyond that: whoever can publish a release on the fork can offer an
+GitHub reports, and you confirm the install. **Tell me about new versions** in Settings turns the check off. Nothing is signed beyond that: whoever can publish a release on the fork can offer an
 update, though Android refuses an APK signed with another key.
 
 A build from a branch also carries its run number, so it is only offered releases made after it. A build made anywhere else is

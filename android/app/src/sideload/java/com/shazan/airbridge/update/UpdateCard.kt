@@ -31,6 +31,7 @@ import com.shazan.airbridge.R
 import com.shazan.airbridge.ui.theme.AbCard
 import com.shazan.airbridge.ui.theme.Dimens
 import com.shazan.airbridge.ui.theme.PrimaryButton
+import com.shazan.airbridge.ui.theme.SwitchRow
 
 /** "AirBridge 21 is ready", on top of the devices; nothing at all when there is nothing new. */
 @Composable
@@ -69,4 +70,11 @@ internal fun UpdateCard() {
             }
         }
     }
+}
+
+/** The switch in Settings. */
+@Composable
+internal fun UpdateSwitch() {
+    var on by remember { mutableStateOf(Updater.on) }
+    SwitchRow(stringResource(R.string.upd_switch), stringResource(R.string.upd_switch_sub), on, { on = it; Updater.on = it })
 }

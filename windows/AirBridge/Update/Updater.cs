@@ -55,19 +55,29 @@ namespace AirBridge.Update
         /// <summary>Quiet when there is nothing new or no internet.</summary>
         public static async Task Look()
         {
-            if (!_started || Now.Phase != Phase.None || DateTime.UtcNow - _looked < Every) return;
+            if (!_started || !UiSettings.UpdateCheck || Now.Phase != Phase.None || DateTime.UtcNow - _looked < Every) return;
             _looked = DateTime.UtcNow;
             try
             {
                 using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
                 string json = await Http.GetStringAsync(Latest, limit.Token).ConfigureAwait(false);
                 if (LatestRelease.Newer(json, "AirBridge-Windows-" + System + ".exe", Mine) is not { } r) return;
-                if (r.Build == _dismissed || Now.Phase != Phase.None) return;
+                if (!UiSettings.UpdateCheck || r.Build == _dismissed || Now.Phase != Phase.None) return;
                 Log.Info($"update: build {r.Build} is there");
                 Set(new(Phase.Ready, r));
                 App.Notify(Words.T("AirBridge {0} is ready", r.Build), Words.T("Open AirBridge to update. It takes a moment."));
             }
             catch (Exception ex) { _looked = default; Log.Info("update: no answer: " + ex.GetType().Name); }
+        }
+
+        /// <summary>The switch in Settings. Off also takes a card that is showing away.</summary>
+        public static void Switch(bool on)
+        {
+            UiSettings.UpdateCheck = on;
+            if (!on) { if (Now.Phase != Phase.Installing) Later(); return; }
+            _dismissed = 0;
+            _looked = default;
+            _ = Look();
         }
 
         /// <summary>Until the next start.</summary>

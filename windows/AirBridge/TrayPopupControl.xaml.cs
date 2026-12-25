@@ -61,6 +61,8 @@ namespace AirBridge
             App.PairRequestsChanged += QueueRefresh;
             LanguageNow.Text = LanguageName(Words.Chosen);
             Update.Updater.Changed += QueueUpdate;
+            UpdateSwitch.IsChecked = UiSettings.UpdateCheck;
+            UpdateSwitch.Click += (_, _) => Update.Updater.Switch(UpdateSwitch.IsChecked == true);
             ShowUpdate();
             Loaded += (_, _) => _ = Update.Updater.Look();
         }
