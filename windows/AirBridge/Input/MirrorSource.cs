@@ -77,6 +77,9 @@ namespace AirBridge.Input
 
         public static void PeerGone(string peer) { try { _core?.PeerGone(peer); } catch (Exception ex) { Log.Warn($"mirror peer gone: {ex.Message}"); } }
 
+        /// <summary>This PC's screen is being shown on another device.</summary>
+        public static bool Sending => _core?.CurrentSink != null;
+
         /// <summary>The mirrored display if <paramref name="peer"/> is the current sink: its absolute pointer input maps onto it.</summary>
         public static MirrorDisplay? MirroredDisplay(string peer) => _core?.MirroredDisplay(peer);
 

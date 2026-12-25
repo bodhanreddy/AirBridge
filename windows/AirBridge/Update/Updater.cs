@@ -33,6 +33,9 @@ namespace AirBridge.Update
         private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
         private static Timer? _daily;
         private static CancellationTokenSource? _stop;
+        private static Task _running = Task.CompletedTask;
+        /// <summary>Held while the state changes, so a cancelled download can't bring its card back.</summary>
+        private static readonly object Gate = new();
 
         public static State Now { get; private set; } = new(Phase.None);
         public static event Action? Changed;
@@ -81,17 +84,64 @@ namespace AirBridge.Update
         }
 
         /// <summary>Until the next start.</summary>
-        public static void Later() { _stop?.Cancel(); _dismissed = Now.Release?.Build ?? 0; Set(new(Phase.None)); }
-
-        public static async Task Update()
+        public static void Later()
         {
-            if (Now.Release is not { } r || Now.Phase is Phase.Loading or Phase.Installing) return;
+            lock (Gate)
+            {
+                if (Now.Phase == Phase.Installing) return;
+                _stop?.Cancel();
+                _dismissed = Now.Release?.Build ?? 0;
+                Set(new(Phase.None));
+            }
+        }
+
+        /// <summary>UI thread.</summary>
+        public static Task Update()
+        {
+            if (Now.Release is not { } r || Now.Phase is Phase.Loading or Phase.Installing) return Task.CompletedTask;
+            bool again = Now.Phase == Phase.Failed;
             var stop = _stop = new CancellationTokenSource();
+            var previous = _running;
+            return _running = Run(r, again, previous, stop);
+        }
+
+        /// <summary>Installing closes AirBridge, so not while it is moving files, mirroring or serving AirWeb. UI thread.</summary>
+        private static bool Busy() =>
+            App.Peers?.Transfers.HasActive == true || AirBridge.AirWeb.AirWebHost.Session is { ActiveTransfers: > 0 }
+            || PhoneMirrorWindows.Any || AirBridge.Input.MirrorSource.Sending || AirBridge.Phone.ProMirror.AnyActive;
+
+        private static string BusyText() => Words.T("AirBridge is in use (files, mirroring or AirWeb). Try again when it's done.");
+
+        /// <summary>Changes the card, unless this download was cancelled.</summary>
+        private static bool Show(CancellationTokenSource stop, State s)
+        {
+            lock (Gate)
+            {
+                if (stop.IsCancellationRequested) return false;
+                Set(s);
+                return true;
+            }
+        }
+
+        private static async Task Run(Release r, bool again, Task previous, CancellationTokenSource stop)
+        {
+            if (Busy()) { Show(stop, new(Phase.Failed, r, 0, BusyText())); return; }
+            Show(stop, new(Phase.Loading, r));
             string file = Path.Combine(Folder, "AirBridge.exe"), part = file + ".part";
             try
             {
+                await previous.ConfigureAwait(false); // a cancelled download may still hold the same file
+                // "Try again": the release may have been replaced since we looked.
+                if (again)
+                {
+                    using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+                    limit.CancelAfter(TimeSpan.FromSeconds(30));
+                    string json = await Http.GetStringAsync(Latest, limit.Token).ConfigureAwait(false);
+                    if (LatestRelease.Newer(json, "AirBridge-Windows-" + System + ".exe", Mine) is not { } latest) { Show(stop, new(Phase.None)); return; }
+                    r = latest;
+                    Show(stop, new(Phase.Loading, r));
+                }
                 Directory.CreateDirectory(Folder);
-                Set(new(Phase.Loading, r));
                 using (var sum = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
                 {
                     using var answer = await Http.GetAsync(r.Url, HttpCompletionOption.ResponseHeadersRead, stop.Token).ConfigureAwait(false);
@@ -112,13 +162,15 @@ namespace AirBridge.Update
                             sum.AppendData(b, 0, n);
                             await to.WriteAsync(b.AsMemory(0, n), stop.Token).ConfigureAwait(false);
                             int pct = (int)(done * 100 / r.Size);
-                            if (pct != shown) { shown = pct; Set(new(Phase.Loading, r, pct / 100.0)); }
+                            if (pct != shown) { shown = pct; Show(stop, new(Phase.Loading, r, pct / 100.0)); }
                         }
                     }
                     if (done != r.Size || Convert.ToHexString(sum.GetHashAndReset()).ToLowerInvariant() != r.Sha256) throw new InvalidDataException();
                 }
                 File.Move(part, file, true);
-                Set(new(Phase.Installing, r));
+                // Asked again here: something may have started during the download.
+                if (await Application.Current.Dispatcher.InvokeAsync(Busy)) { Show(stop, new(Phase.Failed, r, 0, BusyText())); return; }
+                if (!Show(stop, new(Phase.Installing, r))) return; // "Not now" at the last moment
                 Log.Info($"update: installing build {r.Build}");
                 Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, WorkingDirectory = Folder });
                 _ = Application.Current.Dispatcher.BeginInvoke(new Action(() => Application.Current.Shutdown()));
@@ -128,7 +180,7 @@ namespace AirBridge.Update
             {
                 Log.Warn("update: " + ex.Message);
                 TryDelete(part);
-                Set(new(Phase.Failed, r, 0, ex switch
+                Show(stop, new(Phase.Failed, r, 0, ex switch
                 {
                     InvalidDataException => Words.T("The download was not complete or not genuine, so it was thrown away."),
                     IOException when ex.HResult == unchecked((int)0x80070070) => Words.T("There isn't enough room on this PC."),

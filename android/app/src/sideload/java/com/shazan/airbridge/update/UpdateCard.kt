@@ -48,17 +48,19 @@ internal fun UpdateCard() {
                     Text(when (val s = last) {
                         is Updater.State.Ready -> stringResource(R.string.upd_ready, s.version)
                         is Updater.State.Loading -> stringResource(R.string.upd_loading, s.version)
+                        is Updater.State.Confirm -> stringResource(R.string.upd_ready, s.version)
                         is Updater.State.Installing -> stringResource(R.string.upd_installing, s.version)
                         is Updater.State.Failed -> stringResource(R.string.upd_failed)
                         else -> ""
                     }, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { Updater.later() }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.upd_later), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(Dimens.iconSm)) }
+                    if (last !is Updater.State.Installing) IconButton(onClick = { Updater.later() }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.upd_later), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(Dimens.iconSm)) }
                 }
                 Column(Modifier.padding(end = Dimens.sm), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
                     when (val s = last) {
                         is Updater.State.Ready -> {
                             PrimaryButton(stringResource(R.string.upd_go, Formatter.formatShortFileSize(ctx, s.size)), onClick = { Updater.update() })
                         }
+                        is Updater.State.Confirm -> PrimaryButton(stringResource(R.string.upd_install), onClick = { Updater.openConfirm() })
                         is Updater.State.Loading -> LinearProgressIndicator(progress = { s.part }, modifier = Modifier.fillMaxWidth(), trackColor = MaterialTheme.colorScheme.surfaceVariant)
                         is Updater.State.Failed -> {
                             Text(s.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
