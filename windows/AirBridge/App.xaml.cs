@@ -119,6 +119,14 @@ namespace AirBridge
                 Phone.ProMirror.Trust(id, Peers?.ReadySessions().FirstOrDefault(x => x.PeerId == id)?.RemoteAddress?.Replace("::ffff:", ""), op, pkg);
             Input.PhoneMirrorSession.ProKey = id => Phone.ProMirror.Input(id, new System.Text.Json.Nodes.JsonObject { ["t"] = "mirror_key" });
 
+            // Screen time is gone: don't leave the history of used apps on disk.
+            Task.Run(() =>
+            {
+                foreach (var name in new[] { "screentime.json", "screentime-devices.json" })
+                    try { System.IO.File.Delete(System.IO.Path.Combine(AirBridge.Net.Log.Dir, name)); } catch { }
+                try { System.IO.Directory.Delete(System.IO.Path.Combine(AirBridge.Net.Log.Dir, "ScreenTimeIcons"), true); } catch { }
+            });
+
             // 3. Shell integration and network: off the UI thread, never blocking startup.
             Task.Run(() =>
             {

@@ -53,7 +53,7 @@ The app asks for the permissions it needs one by one, and tells you why.
 - **Screens in a window.** See and control your Android phone from the PC, or the PC from your phone.
 - **AirWeb**, for people who don't have AirBridge. They scan a QR code and swap files with you in their browser.
 
-There are smaller things too, like screen time from both devices in one place, or pressing Space to peek into a file on
+There are smaller things too, like pressing Space to peek into a file on
 Windows. Not everything works on both systems: [this table](docs/what-works-where.md) shows what works where.
 
 ## What this fork adds

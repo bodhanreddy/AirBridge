@@ -46,32 +46,6 @@ namespace AirBridge.Widgets
         }
         """;
 
-        /// <summary>Today's screen time across devices, the most used apps.</summary>
-        public const string ScreenTime = """
-        {
-          "type": "AdaptiveCard",
-          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
-          "version": "1.5",
-          "body": [
-            { "type": "TextBlock", "text": "Today", "isSubtle": true, "size": "Small" },
-            { "type": "TextBlock", "text": "${total}", "size": "ExtraLarge", "weight": "Bolder", "spacing": "None" },
-            { "type": "TextBlock", "text": "${devices}", "isSubtle": true, "size": "Small", "spacing": "None", "wrap": true },
-            {
-              "type": "Container",
-              "$data": "${apps}",
-              "spacing": "Small",
-              "items": [
-                { "type": "ColumnSet", "columns": [
-                  { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${name}", "size": "Small", "wrap": false } ] },
-                  { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${time}", "size": "Small", "isSubtle": true } ] }
-                ] }
-              ]
-            },
-            { "type": "TextBlock", "text": "No screen time yet. Turn on Screen Time in AirBridge on your phone.", "isVisible": "${empty}", "wrap": true, "isSubtle": true, "size": "Small" }
-          ]
-        }
-        """;
-
         private static string Str(JsonNode? n, string k) => n?[k] is JsonValue v && v.TryGetValue(out string? s) ? s ?? "" : "";
 
         public static JsonObject BatteriesData(JsonObject feed)
@@ -87,20 +61,5 @@ namespace AirBridge.Widgets
             return new JsonObject { ["devices"] = devices, ["empty"] = devices.Count == 0 };
         }
 
-        public static JsonObject ScreenTimeData(JsonObject feed)
-        {
-            var st = feed["screen_time"] as JsonObject;
-            var apps = new JsonArray();
-            if (st?["apps"] is JsonArray list)
-                foreach (var a in list.Take(4)) apps.Add(new JsonObject { ["name"] = Str(a, "name"), ["time"] = Str(a, "time") });
-            string total = Str(st, "total");
-            return new JsonObject
-            {
-                ["total"] = total.Length > 0 ? total : "0m",
-                ["devices"] = Str(st, "devices"),
-                ["apps"] = apps,
-                ["empty"] = total.Length == 0,
-            };
-        }
     }
 }

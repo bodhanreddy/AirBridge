@@ -1383,8 +1383,8 @@ battery list, so it shows in the Batteries widget (a phone with the phone pictur
 
 ## 15. Screen time
 
-A device that wants its screen time shown on a computer (the AirBridge widget and Screen Time page on a Mac, the Screen
-Time window on Windows) sends it to every ready peer that advertised the `screentime_sink` cap. Any platform can send it: a phone, a Windows or Linux PC, another Mac.
+A device that wants its screen time shown on a computer (the AirBridge widget and Screen Time page on a Mac; the
+Windows app in this fork neither records nor shows screen time) sends it to every ready peer that advertised the `screentime_sink` cap. Any platform can send it: a phone, a Windows or Linux PC, another Mac.
 
 ```json
 {"t":"screen_time","days":[

@@ -89,8 +89,10 @@ namespace AirBridge
         public static bool SpacePreview
         {
             get { lock (Gate) return Load().SpacePreview; }
-            set { lock (Gate) { Load().SpacePreview = value; Save(); } }
+            set { lock (Gate) { Load().SpacePreview = value; Save(); } SpacePreviewChanged?.Invoke(); }
         }
+
+        public static event Action? SpacePreviewChanged;
 
         public static bool SetupShown
         {

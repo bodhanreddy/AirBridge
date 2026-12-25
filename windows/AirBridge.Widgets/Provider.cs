@@ -6,7 +6,6 @@ namespace AirBridge.Widgets
     /// <summary>
     /// AirBridge's widgets on the Windows 11 Widgets board, like the Mac's Batteries and Screen Time widgets:
     /// - AirBridgeBatteries: each connected device's battery (a phone, a laptop PC), and this PC's.
-    /// - AirBridgeScreenTime: today's screen time across your devices and the most used apps.
     /// What they show comes from AirBridge (%LOCALAPPDATA%\AirBridge\widgets.json, written whenever it changes); a pinned
     /// widget follows the file. Adaptive Cards, grey on the board's own background.
     /// </summary>
@@ -14,7 +13,7 @@ namespace AirBridge.Widgets
     {
         /// <summary>The COM class the identity package's widget extension names (tools/make_widgets_package.py).</summary>
         public static readonly Guid Clsid = new("5B1E3C7A-9D2F-4A6E-8B1C-AE4F2D7C9013");
-        public const string Batteries = "AirBridgeBatteries", ScreenTime = "AirBridgeScreenTime";
+        public const string Batteries = "AirBridgeBatteries";
 
         /// <summary>Set when no widget is pinned any more (the program can leave).</summary>
         public static readonly ManualResetEvent Done = new(false);
@@ -105,8 +104,8 @@ namespace AirBridge.Widgets
             var data = ReadData();
             var options = new WidgetUpdateRequestOptions(id)
             {
-                Template = definition == ScreenTime ? Templates.ScreenTime : Templates.Batteries,
-                Data = (definition == ScreenTime ? Templates.ScreenTimeData(data) : Templates.BatteriesData(data)).ToJsonString(),
+                Template = Templates.Batteries,
+                Data = Templates.BatteriesData(data).ToJsonString(),
             };
             try { WidgetManager.GetDefault().UpdateWidget(options); } catch { }
         }

@@ -69,8 +69,7 @@
 					</desktop2:FirewallRules>
 				</desktop2:Extension>
 
-				<!-- Windows 11 widgets (AirBridge.Widgets project): Batteries and Screen Time on the Widgets board. The same
-				     provider and definitions. -->
+				<!-- Windows 11 widgets (AirBridge.Widgets project): Batteries on the Widgets board. -->
 				<com:Extension Category="windows.comServer">
 					<com:ComServer>
 						<com:ExeServer Executable="AirBridge.Widgets\AirBridge.Widgets.exe" Arguments="-RegisterProcessAsComServer" DisplayName="AirBridge Widgets">
@@ -90,14 +89,6 @@
 								<ThemeResources>
 									<Icons><Icon Path="AirBridge.Widgets\Assets\Batteries_Icon.png" /></Icons>
 									<Screenshots><Screenshot Path="AirBridge.Widgets\Assets\Batteries_Screenshot.png" DisplayAltText="Your phone's and your devices' battery" /></Screenshots>
-									<DarkMode /><LightMode />
-								</ThemeResources>
-							</Definition>
-							<Definition Id="AirBridgeScreenTime" DisplayName="AirBridge Screen Time" Description="Today's screen time across your devices" AllowMultiple="false">
-								<Capabilities><Capability><Size Name="medium" /></Capability><Capability><Size Name="large" /></Capability></Capabilities>
-								<ThemeResources>
-									<Icons><Icon Path="AirBridge.Widgets\Assets\ScreenTime_Icon.png" /></Icons>
-									<Screenshots><Screenshot Path="AirBridge.Widgets\Assets\ScreenTime_Screenshot.png" DisplayAltText="Today's screen time across your devices" /></Screenshots>
 									<DarkMode /><LightMode />
 								</ThemeResources>
 							</Definition>

@@ -16,7 +16,6 @@ Each system allows different things, so not every feature is on every device.
 | Mirror an Android phone and control it, Pro mirroring | | ✓ |
 | See and control a computer's screen | ✓ | ✓ |
 | Share its screen with other devices | ✓ | ✓ |
-| Its screen time on every device | ✓ | ✓ |
 | Battery widgets for all your devices | | ¹ |
 | AirWeb (files with any browser) | ✓ | ✓ |
 

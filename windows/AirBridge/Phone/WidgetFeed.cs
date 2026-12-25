@@ -12,9 +12,9 @@ using Windows.Management.Deployment;
 namespace AirBridge.Phone
 {
     /// <summary>
-    /// AirBridge's Windows 11 widgets (Batteries, Screen Time), the PC's answer to the Mac's Notification Center widgets.
+    /// AirBridge's Windows 11 widgets (Batteries), the PC's answer to the Mac's Notification Center widgets.
     /// The widgets themselves are AirBridge.Widgets.exe; this side keeps %LOCALAPPDATA%\AirBridge\widgets.json current
-    /// (connected devices' batteries and this PC's, today's screen time across devices). Only the signed installer (MSIX)
+    /// (connected devices' batteries and this PC's). Only the signed installer (MSIX)
     /// build can show them: the Widgets board loads widgets from packaged apps, and the one-file build can't get a package
     /// identity without a code-signing certificate (Phone/PackageIdentity.cs).
     /// </summary>
@@ -49,13 +49,12 @@ namespace AirBridge.Phone
         }
 
         /// <summary>On a PC where the widgets can work: registers them, then keeps their data current (on a change, and
-        /// every minute for this PC's battery and the time of day). Elsewhere it does nothing.</summary>
+        /// every minute for this PC's battery). Elsewhere it does nothing.</summary>
         public static void Start() => ThreadPool.QueueUserWorkItem(_ =>
         {
             // Again after the Windows App Runtime was installed (setup guide): starts once it can work.
             if (!Supported || Interlocked.Exchange(ref _started, 1) == 1) return;
             DeviceBatteryStore.Changed += Soon;
-            ScreenTimeShown.Changed += Soon;
             _debounce = new Timer(_ => Write(), null, Timeout.Infinite, Timeout.Infinite);
             _timer = new Timer(_ => Write(), null, TimeSpan.Zero, TimeSpan.FromMinutes(1));
         });
@@ -67,7 +66,7 @@ namespace AirBridge.Phone
             try
             {
                 var peers = PeerBus.Peers().Select(p => (p.Name, p.Platform, DeviceBatteryStore.Get(p.Id)));
-                var json = WidgetData.Build(peers, PcBatterySharer.Read(), ScreenTimeShown.Snapshot(), DateTime.Now).ToJsonString();
+                var json = WidgetData.Build(peers, PcBatterySharer.Read()).ToJsonString();
                 if (json == _last) return;
                 _last = json;
                 Directory.CreateDirectory(Path.GetDirectoryName(DataPath)!);
