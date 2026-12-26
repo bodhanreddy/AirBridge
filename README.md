@@ -16,12 +16,12 @@ Everything goes over your own Wi-Fi. There's no account, no cloud, and nothing i
 ## Download
 
 <!-- download-links:start -->
-**Latest build: #25**, 2026-12-26, commit [`0550619`](https://github.com/bodhanreddy/AirBridge/commit/05506198147dae130dde8e12050e23f8c118dee0), [release page](https://github.com/bodhanreddy/AirBridge/releases/tag/build-25). Older builds are under [Releases](https://github.com/bodhanreddy/AirBridge/releases).
+**Latest build: #26**, 2026-12-26, commit [`c9f22ab`](https://github.com/bodhanreddy/AirBridge/commit/c9f22ab4325abe88cc13f655442ac74f1ea4c07e), [release page](https://github.com/bodhanreddy/AirBridge/releases/tag/build-26). Older builds are under [Releases](https://github.com/bodhanreddy/AirBridge/releases).
 
 | | | First time you open it |
 |---|---|---|
-| **Android** | [APK](https://github.com/bodhanreddy/AirBridge/releases/download/build-25/AirBridge-Android.apk) | Allow installs from your browser if it asks. If Play Protect blocks it, see below |
-| **Windows** | [Installer](https://github.com/bodhanreddy/AirBridge/releases/download/build-25/AirBridge-Windows-x64.exe) ([ARM](https://github.com/bodhanreddy/AirBridge/releases/download/build-25/AirBridge-Windows-ARM64.exe)) | If Windows warns you: More info › Run anyway |
+| **Android** | [APK](https://github.com/bodhanreddy/AirBridge/releases/download/build-26/AirBridge-Android.apk) | Allow installs from your browser if it asks. If Play Protect blocks it, see below |
+| **Windows** | [Installer](https://github.com/bodhanreddy/AirBridge/releases/download/build-26/AirBridge-Windows-x64.exe) ([ARM](https://github.com/bodhanreddy/AirBridge/releases/download/build-26/AirBridge-Windows-ARM64.exe)) | If Windows warns you: More info › Run anyway |
 <!-- download-links:end -->
 
 You need Android 8 or newer, or Windows 10 or newer. Windows warns you because the exe isn't signed with a paid certificate.
