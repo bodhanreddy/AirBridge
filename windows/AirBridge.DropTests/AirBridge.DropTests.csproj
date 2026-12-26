@@ -11,6 +11,7 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Compile Include="../TestShared/Words.cs" Link="Shared/Words.cs" />
+		<Compile Include="../AirBridge/InstallSwap.cs" Link="Shared/InstallSwap.cs" />
 		<Compile Include="../AirBridge/Drop/DropCore.cs" Link="Shared/DropCore.cs" />
 		<Compile Include="../AirBridge/Drop/HudState.cs" Link="Shared/HudState.cs" />
 		<Compile Include="../AirBridge/Net/Transfers.cs" Link="Shared/Transfers.cs" />
