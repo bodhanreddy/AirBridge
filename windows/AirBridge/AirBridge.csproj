@@ -10,6 +10,8 @@
 		<!-- DPI awareness and asInvoker; no package identity line (Phone/PackageIdentity.cs explains why). -->
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<Version>3.6.1</Version>
+		<!-- The run number of the GitHub build (the environment variable ForkBuild), for Update/Updater.cs. -->
+		<ForkBuild Condition="'$(ForkBuild)' == ''">0</ForkBuild>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
 		<Platforms>x86;x64;ARM64</Platforms>
@@ -34,6 +36,9 @@
 		     unpack into memory; this way the files stay Microsoft's own and only what is used gets loaded. -->
 		<PublishReadyToRunComposite>false</PublishReadyToRunComposite>
 	</PropertyGroup>
+	<ItemGroup>
+		<AssemblyMetadata Include="ForkBuild" Value="$(ForkBuild)" />
+	</ItemGroup>
 	<ItemGroup>
 		<!-- The Windows API projection is 25 MB of which AirBridge calls a sliver: precompiling it more than doubles it. -->
 		<PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />

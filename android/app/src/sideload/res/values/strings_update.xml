@@ -12,5 +12,7 @@
     <string name="upd_no_room">There isn\'t enough room on this phone.</string>
     <string name="upd_no_install">Android didn\'t install it. Your current version keeps working.</string>
     <string name="upd_switch">Tell me about new versions</string>
-    <string name="upd_switch_sub">Looks once when AirBridge starts. Nothing about you or this phone is sent.</string>
+    <string name="upd_switch_sub">Looks when you open AirBridge. Nothing about you or this phone is sent.</string>
+    <string name="upd_install">Install</string>
+    <string name="upd_busy">AirBridge is in use (files, mirroring or AirWeb). Try again when it\'s done.</string>
 </resources>

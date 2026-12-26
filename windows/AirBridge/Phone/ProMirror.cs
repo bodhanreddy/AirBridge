@@ -212,6 +212,7 @@ namespace AirBridge.Phone
         }
 
         public static bool IsActive(string peer) { lock (Sessions) return Sessions.ContainsKey(peer); }
+        public static bool AnyActive { get { lock (Sessions) return Sessions.Count > 0; } }
 
         private static string? ClipboardText()
         {

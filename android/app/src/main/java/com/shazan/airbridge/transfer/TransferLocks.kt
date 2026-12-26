@@ -18,6 +18,9 @@ object TransferLocks {
     private var wifi: WifiManager.WifiLock? = null
     private var cpu: PowerManager.WakeLock? = null
 
+    /** A transfer, a mirror or AirWeb is running. */
+    val busy: Boolean @Synchronized get() = holders > 0
+
     @Synchronized
     fun acquire(ctx: Context) {
         if (holders++ > 0) return
