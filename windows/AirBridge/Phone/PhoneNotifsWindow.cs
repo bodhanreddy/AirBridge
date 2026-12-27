@@ -106,7 +106,8 @@ namespace AirBridge.Phone
             ShowInTaskbar = false;
             Topmost = true;
             UseLayoutRounding = true;
-            Background = Ui.Res("AB.Background", Brushes.Black);
+            Theme.Follow(this, Rebuild);
+            SetResourceReference(BackgroundProperty, "AB.Background");
             var wa = SystemParameters.WorkArea;
             Width = Math.Min(PhoneW, wa.Width - 20);
             Height = Math.Min(PhoneH, wa.Height - 20);
@@ -117,7 +118,7 @@ namespace AirBridge.Phone
             _clearAll.Margin = new Thickness(0);
             _clearAll.ToolTip = Words.T("Clear every notification here and on the phone");
             var title = new StackPanel();
-            title.Children.Add(Ui.Text(Words.T("Notifications"), "AB.Text", 22, FontWeights.SemiBold));
+            title.Children.Add(Ui.Text(Words.T("Notifications"), "AB.Text", 22, FontWeights.Medium));
             _subtitle.Margin = new Thickness(0, 2, 0, 0);
             title.Children.Add(_subtitle);
             var header = new DockPanel { Margin = new Thickness(16, 18, 16, 10), LastChildFill = true };
@@ -132,7 +133,7 @@ namespace AirBridge.Phone
             DockPanel.SetDock(header, Dock.Top);
             root.Children.Add(header);
             root.Children.Add(_scroll);
-            Content = new Border { BorderBrush = Ui.Res("AB.Secondary", Brushes.DimGray), BorderThickness = new Thickness(1), Child = root };
+            Content = new Border { BorderBrush = Ui.Res("AB.Line", Brushes.DimGray), BorderThickness = new Thickness(1), Child = root };
 
             SourceInitialized += (_, _) =>
             {
@@ -231,7 +232,7 @@ namespace AirBridge.Phone
             foreach (var g in main) _body.Children.Add(GroupCard(g, several));
             if (silent.Count > 0)
             {
-                var eyebrow = Ui.Text(Words.T("SILENT"), "AB.Text.Caption", 11, FontWeights.SemiBold);
+                var eyebrow = Ui.Text(Words.T("SILENT"), "AB.Text.Caption", 11, FontWeights.Medium);
                 eyebrow.Margin = new Thickness(4, main.Count > 0 ? 8 : 0, 0, 8);
                 _body.Children.Add(eyebrow);
                 foreach (var g in silent) _body.Children.Add(GroupCard(g, several));
@@ -244,7 +245,7 @@ namespace AirBridge.Phone
 
         private static Border Card(UIElement child, Thickness? padding = null) => new()
         {
-            Background = Ui.Res("AB.Muted", Brushes.DimGray), BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)),
+            Background = Ui.Res("AB.Surface", Brushes.DimGray), BorderBrush = Ui.Res("AB.Line", Brushes.Gray),
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Margin = new Thickness(0, 0, 0, 10),
             Padding = padding ?? new Thickness(0), Child = child,
         };
@@ -262,14 +263,14 @@ namespace AirBridge.Phone
         {
             var text = new TextBlock
             {
-                Text = connected || id == null ? title : title + " · offline", FontSize = 12, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal,
+                Text = connected || id == null ? title : title + " · offline", FontSize = 12, FontWeight = on ? FontWeights.Medium : FontWeights.Normal,
                 Foreground = on ? Ui.Res("AB.Background", Brushes.Black) : Ui.Res("AB.MutedForeground", Brushes.Gray),
             };
             var chip = new Border
             {
                 Child = text, CornerRadius = new CornerRadius(14), Padding = new Thickness(11, 5, 11, 6), Margin = new Thickness(0, 0, 6, 6),
-                Background = on ? Ui.Res("AB.Foreground", Brushes.White) : Ui.Res("AB.Muted", Brushes.DimGray),
-                BorderBrush = Ui.Res("AB.Secondary", Brushes.Gray), BorderThickness = new Thickness(on ? 0 : 1), Cursor = Cursors.Hand,
+                Background = on ? Ui.Res("AB.Foreground", Brushes.White) : Ui.Res("AB.Surface", Brushes.DimGray),
+                BorderBrush = Ui.Res("AB.Line", Brushes.Gray), BorderThickness = new Thickness(on ? 0 : 1), Cursor = Cursors.Hand,
                 ToolTip = id == null ? Words.T("Every device together") : connected ? Words.T("Only {0}", title) : Words.T("{0} (not connected)", title),
             };
             System.Windows.Automation.AutomationProperties.SetName(chip, title);
@@ -318,12 +319,12 @@ namespace AirBridge.Phone
             _background.Children.Clear();
             if (cards.Count == 0 && calls.Count == 0) return;
             var stack = new StackPanel();
-            var eyebrow = Ui.Text(Words.T("IN THE BACKGROUND"), "AB.Text.Caption", 11, FontWeights.SemiBold);
+            var eyebrow = Ui.Text(Words.T("IN THE BACKGROUND"), "AB.Text.Caption", 11, FontWeights.Medium);
             eyebrow.Margin = new Thickness(14, 12, 14, 6);
             stack.Children.Add(eyebrow);
             foreach (var call in calls)
             {
-                stack.Children.Add(new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)) });
+                stack.Children.Add(new Border { Height = 1, Background = Ui.Res("AB.Line", Brushes.Gray) });
                 string state = call.State switch
                 {
                     PhoneCallState.Ringing => Words.T("Ringing"),
@@ -345,7 +346,7 @@ namespace AirBridge.Phone
             }
             foreach (var c in cards)
             {
-                stack.Children.Add(new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)) });
+                stack.Children.Add(new Border { Height = 1, Background = Ui.Res("AB.Line", Brushes.Gray) });
                 var s = c.Status;
                 string detail = c.Stage != AirBridge.Drop.HudStage.Transfer || s == null ? Words.T("Starting…")
                     : s.State == TransferState.Done ? AirBridge.Drop.TransferText.Finished(s)
@@ -372,7 +373,7 @@ namespace AirBridge.Phone
             var s = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(24, 70, 24, 70) };
             var bell = new TextBlock { Text = "", FontFamily = (FontFamily)Application.Current.FindResource("AB.Icons"), FontSize = 26, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Ui.Res("AB.MutedForeground", Brushes.Gray) };
             s.Children.Add(bell);
-            var head = Ui.Text(Words.T("You're all caught up"), "AB.Text", 15, FontWeights.SemiBold);
+            var head = Ui.Text(Words.T("You're all caught up"), "AB.Text", 15, FontWeights.Medium);
             head.TextAlignment = TextAlignment.Center; head.Margin = new Thickness(0, 10, 0, 4);
             s.Children.Add(head);
             var sub = Ui.Text(PhoneNotifHub.SourcePhones().Count == 0
@@ -406,7 +407,7 @@ namespace AirBridge.Phone
             }
             var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             title.Children.Add(AppIcon(g.Pkg, 22));
-            var app = Ui.Text(g.App, "AB.Text", 13, FontWeights.SemiBold);
+            var app = Ui.Text(g.App, "AB.Text", 13, FontWeights.Medium);
             app.TextWrapping = TextWrapping.NoWrap; app.TextTrimming = TextTrimming.CharacterEllipsis; app.VerticalAlignment = VerticalAlignment.Center;
             title.Children.Add(app);
             if (g.Items.Count > 1) title.Children.Add(Faint($"  {g.Items.Count}"));
@@ -418,7 +419,7 @@ namespace AirBridge.Phone
             for (int i = 0; i < shown.Count; i++)
             {
                 stack.Children.Add(Row(shown[i], connected));
-                if (i < shown.Count - 1) stack.Children.Add(new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)), Margin = new Thickness(46, 0, 0, 0) });
+                if (i < shown.Count - 1) stack.Children.Add(new Border { Height = 1, Background = Ui.Res("AB.Line", Brushes.Gray), Margin = new Thickness(46, 0, 0, 0) });
             }
             if (g.Items.Count > 3)
             {
@@ -473,7 +474,7 @@ namespace AirBridge.Phone
                 }
                 catch { }
             }
-            return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.24), Background = Ui.Res("AB.Secondary", Brushes.Gray), Margin = new Thickness(0, 0, 10, 0) };
+            return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.24), Background = Ui.Res("AB.Line", Brushes.Gray), Margin = new Thickness(0, 0, 10, 0) };
         }
 
         /// <summary>More than the collapsed row shows: long text or more of the conversation.</summary>
@@ -521,7 +522,7 @@ namespace AirBridge.Phone
                 {
                     var line = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Margin = new Thickness(0, 3, 0, 0), Style = Ui.Style("AB.Text.Caption") };
                     string who = m.From == null ? "You  " : m.From.Length > 0 ? m.From + "  " : "";
-                    if (who.Length > 0) line.Inlines.Add(new System.Windows.Documents.Run(who) { Foreground = new SolidColorBrush(Color.FromRgb(0x7A, 0x7A, 0x80)) });
+                    if (who.Length > 0) line.Inlines.Add(new System.Windows.Documents.Run(who) { Foreground = Ui.Res("AB.MutedForeground", Brushes.Gray) });
                     line.Inlines.Add(new System.Windows.Documents.Run(m.Text));
                     if (!expanded) { line.MaxHeight = 36; line.TextTrimming = TextTrimming.CharacterEllipsis; }
                     row.Children.Add(line);
@@ -646,7 +647,7 @@ namespace AirBridge.Phone
                     if (b.Text.Length > 0) { var x = Ui.Text(b.Text, "AB.Text.Caption", 12); x.MaxHeight = 34; x.TextTrimming = TextTrimming.CharacterEllipsis; words.Children.Add(x); }
                     words.Children.Add(Faint(b.App));
                     line.Children.Add(words);
-                    stack.Children.Add(new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)) });
+                    stack.Children.Add(new Border { Height = 1, Background = Ui.Res("AB.Line", Brushes.Gray) });
                     stack.Children.Add(line);
                 }
             }

@@ -54,6 +54,8 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
 		<Resource Include="icon.ico" />
+		<!-- the design's typeface (SIL Open Font License, Fonts/OFL.txt) -->
+		<Resource Include="Fonts\*.ttf" />
 	</ItemGroup>
 
 	<ItemGroup>

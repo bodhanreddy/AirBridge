@@ -11,7 +11,8 @@ namespace AirBridge
     {
         private sealed class Stored
         {
-            public bool Glass { get; set; } = true;
+            /// <summary>Theme.cs: as Windows is set, or always light / dark.</summary>
+            public ThemeMode Theme { get; set; } = ThemeMode.System;
             /// <summary>Space in Explorer shows the selected file (Preview/QuickPreview.cs).</summary>
             public bool SpacePreview { get; set; } = true;
             /// <summary>Tips and shortcuts have opened by themselves once (GuideWindow).</summary>
@@ -54,11 +55,10 @@ namespace AirBridge
         private static readonly object Gate = new();
         private static Stored? _s;
 
-        /// <summary>Frosted-glass window backgrounds where Windows supports them (Windows 11). Off: plain dark windows.</summary>
-        public static bool Glass
+        public static ThemeMode Theme
         {
-            get { lock (Gate) return Load().Glass; }
-            set { lock (Gate) { Load().Glass = value; Save(); } }
+            get { lock (Gate) return Load().Theme; }
+            set { lock (Gate) { Load().Theme = value; Save(); } }
         }
 
         /// <summary>The chosen language (Words.Choices), "" = as Windows is set.</summary>

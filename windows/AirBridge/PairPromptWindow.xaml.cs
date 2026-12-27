@@ -21,8 +21,8 @@ namespace AirBridge
         public PairPromptWindow(PairApproval approval)
         {
             InitializeComponent();
-            UiKit.Dark(this);
-            Background = (System.Windows.Media.Brush)Application.Current.FindResource("AB.Charcoal"); // plain on purpose: this one must show everywhere
+            UiKit.TitleBar(this);
+            SetResourceReference(BackgroundProperty, "AB.Background"); // plain on purpose: this one must show
             _approval = approval;
             string who = $"{approval.PeerName} ({PairApproval.PlatLabel(approval.Plat)})";
             Title = Words.T("{0} wants to pair", who);

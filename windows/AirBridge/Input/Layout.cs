@@ -36,7 +36,7 @@ namespace AirBridge.Input
         public bool CaptureRequireAlt { get; set; } = false;
         /// <summary>Controller side: the colour of the glow on an edge while pushing ("#RRGGBB"); blue like the phone's accent by default.</summary>
         public string EdgeColor { get; set; } = DefaultEdgeColor;
-        public const string DefaultEdgeColor = "#5B9DFF";
+        public const string DefaultEdgeColor = "#C2410C";
         /// <summary>Controller side: edges ("left"/"right"/"top"/"bottom") that never capture.</summary>
         public List<string> CaptureDisabledEdges { get; set; } = new();
 

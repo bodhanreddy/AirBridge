@@ -11,12 +11,10 @@ using QRCoder;
 
 namespace AirBridge
 {
-    /// <summary>Small shared helpers for the windows: dark title bar, QR drawing, sizes, and giving memory back.</summary>
+    /// <summary>Small shared helpers for the windows: themed title bar, QR drawing, sizes, and giving memory back.</summary>
     public static class UiKit
     {
         [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-        [DllImport("dwmapi.dll")] private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref Margins margins);
-        [StructLayout(LayoutKind.Sequential)] private struct Margins { public int Left, Right, Top, Bottom; }
         [DllImport("kernel32.dll")] private static extern bool SetProcessWorkingSetSize(IntPtr process, IntPtr min, IntPtr max);
 
         /// <summary>
@@ -62,58 +60,47 @@ namespace AirBridge
             w.Width = Math.Min(width, area.Width - 24);
             w.Height = Math.Min(height, area.Height - 24);
             w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            w.Background = (Brush)Application.Current.FindResource("AB.Charcoal");
+            Surface(w);
             w.UseLayoutRounding = true;
         }
 
-        /// <summary>
-        /// A normal, resizable window with a dark native title bar (Windows 10 1809+ / 11): cheap to draw, unlike a
-        /// transparent borderless one, which WPF renders in software.
-        /// </summary>
-        public static void Dark(Window w)
+        /// <summary>The window's background, words and font from the theme.</summary>
+        public static void Surface(Window w)
         {
-            w.SourceInitialized += (_, _) =>
+            w.SetResourceReference(Control.BackgroundProperty, "AB.Background");
+            w.SetResourceReference(Control.ForegroundProperty, "AB.Foreground");
+            w.SetResourceReference(Control.FontFamilyProperty, "AB.Font");
+        }
+
+        /// <summary>
+        /// A normal, resizable window whose native title bar matches the theme (Windows 10 1809+; the exact colour on
+        /// Windows 11): cheap to draw, unlike a transparent borderless one, which WPF renders in software.
+        /// </summary>
+        public static void TitleBar(Window w)
+        {
+            void Colour()
             {
                 try
                 {
                     var h = new WindowInteropHelper(w).Handle;
-                    int on = 1;
-                    if (DwmSetWindowAttribute(h, 20, ref on, sizeof(int)) != 0) DwmSetWindowAttribute(h, 19, ref on, sizeof(int)); // 19 on older builds
+                    if (h == IntPtr.Zero) return;
+                    int dark = Theme.IsDark ? 1 : 0;
+                    if (DwmSetWindowAttribute(h, 20, ref dark, sizeof(int)) != 0) DwmSetWindowAttribute(h, 19, ref dark, sizeof(int)); // 19 on older builds
+                    if (Application.Current.TryFindResource("AB.Background") is SolidColorBrush b)
+                    {
+                        int bgr = b.Color.R | b.Color.G << 8 | b.Color.B << 16;
+                        DwmSetWindowAttribute(h, 35, ref bgr, sizeof(int)); // DWMWA_CAPTION_COLOR; Windows 10 says no
+                    }
                 }
                 catch { }
-            };
-        }
-
-        /// <summary>
-        /// Frosted glass behind the window: Windows 11's own Mica (long-lived windows) or acrylic (the tray menu),
-        /// drawn by the desktop compositor, not by this app, so it costs no memory here and almost no CPU. Not drawn
-        /// at all on Windows 10, with transparency effects off, in high contrast or when the user turns it off
-        /// (the window then keeps its plain dark background). <paramref name="acrylic"/>: stronger blur for a short-lived popup.
-        /// </summary>
-        public static void Glass(Window w, bool acrylic = false)
-        {
-            if (!GlassSupported || !UiSettings.Glass) return;
+            }
             w.SourceInitialized += (_, _) =>
             {
-                try
-                {
-                    var h = new WindowInteropHelper(w).Handle;
-                    int dark = 1; // Windows makes the glass pale on a light-mode PC unless the window says it is dark
-                    DwmSetWindowAttribute(h, 20, ref dark, sizeof(int));
-                    int type = acrylic ? 3 : 2; // DWMSBT_TRANSIENTWINDOW (acrylic) / DWMSBT_MAINWINDOW (Mica)
-                    if (DwmSetWindowAttribute(h, 38, ref type, sizeof(int)) != 0) return; // the system said no: keep the plain background
-                    var m = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
-                    DwmExtendFrameIntoClientArea(h, ref m);
-                    var src = HwndSource.FromHwnd(h);
-                    if (src?.CompositionTarget != null) src.CompositionTarget.BackgroundColor = Colors.Transparent;
-                    w.Background = (Brush)Application.Current.FindResource("AB.GlassTint"); // never bare glass: the words stay readable over anything
-                }
-                catch { }
+                Colour();
+                Theme.Changed += Colour;
+                w.Closed += (_, _) => Theme.Changed -= Colour;
             };
         }
-
-        /// <summary>Windows 11 22H2 or later (the first build with the system backdrop setting), without high contrast.</summary>
-        public static bool GlassSupported => Environment.OSVersion.Version.Build >= 22621 && !SystemParameters.HighContrast;
 
         /// <summary>The QR code of <paramref name="data"/> as a frozen bitmap (black on white, with a quiet zone).</summary>
         public static BitmapImage RenderQr(string data, int pixelsPerModule = 8)

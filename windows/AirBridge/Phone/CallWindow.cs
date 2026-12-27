@@ -128,7 +128,7 @@ namespace AirBridge.Phone
             ShowInTaskbar = false;
             SizeToContent = SizeToContent.WidthAndHeight;
 
-            _caller = Ui.Text("", "AB.Text", 15, FontWeights.SemiBold);
+            _caller = Ui.Text("", "AB.Text", 15, FontWeights.Medium);
             _caller.TextTrimming = TextTrimming.CharacterEllipsis; _caller.TextWrapping = TextWrapping.NoWrap;
             _sub = Ui.Text("", "AB.Text.Caption");
             _sub.TextTrimming = TextTrimming.CharacterEllipsis; _sub.TextWrapping = TextWrapping.NoWrap;
@@ -169,9 +169,11 @@ namespace AirBridge.Phone
             var card = new Border
             {
                 Width = 380, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(14),
-                Background = Ui.Res("AB.Card", Brushes.DimGray), BorderBrush = Ui.Res("AB.Border", Brushes.Gray), BorderThickness = new Thickness(1),
+                BorderThickness = new Thickness(1),
                 Child = stack,
             };
+            card.SetResourceReference(Border.BackgroundProperty, "AB.Background");
+            card.SetResourceReference(Border.BorderBrushProperty, "AB.Line");
             var root = new Grid { Margin = new Thickness(12) };
             root.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, Opacity = 0.35, ShadowDepth = 6, Direction = 270 };
             root.Children.Add(card);
@@ -346,7 +348,7 @@ namespace AirBridge.Phone
             {
                 Text = initials ?? "", // person glyph when there's no name
                 FontFamily = initials == null ? new FontFamily("Segoe MDL2 Assets") : new FontFamily("Segoe UI"),
-                FontSize = initials == null ? 20 : (initials.Length > 1 ? 16 : 18), FontWeight = FontWeights.SemiBold,
+                FontSize = initials == null ? 20 : (initials.Length > 1 ? 16 : 18), FontWeight = FontWeights.Medium,
                 Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             };
         }
@@ -403,7 +405,7 @@ namespace AirBridge.Phone
         {
             var fg = Ui.Res("AB.Foreground", Brushes.White);
             var face = new Grid { Width = 36, Height = 36 };
-            face.Children.Add(new Ellipse { Fill = on ? fg : Ui.Res("AB.Secondary", Brushes.Gray) });
+            face.Children.Add(new Ellipse { Fill = on ? fg : Ui.Res("AB.Line", Brushes.Gray) });
             face.Children.Add(new TextBlock
             {
                 Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 14,

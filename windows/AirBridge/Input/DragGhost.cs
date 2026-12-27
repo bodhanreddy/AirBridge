@@ -170,7 +170,7 @@ namespace AirBridge.Input
                     Visibility = Visibility.Collapsed,
                 };
                 _icon = new Image { Width = 36, Height = 36, Margin = new Thickness(11, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-                _title = new TextBlock { Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+                _title = new TextBlock { Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeights.Medium, TextTrimming = TextTrimming.CharacterEllipsis };
                 _sub = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(0xA3, 0xA7, 0xAD)), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis };
                 var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0), Children = { _title, _sub } };
                 var row = new DockPanel { LastChildFill = true };
@@ -185,7 +185,7 @@ namespace AirBridge.Input
                     Child = row,
                     Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 4, Direction = 270, Opacity = 0.35, Color = Colors.Black },
                 };
-                _badgeText = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x20, 0x23)), HorizontalAlignment = HorizontalAlignment.Center };
+                _badgeText = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.Medium, Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x20, 0x23)), HorizontalAlignment = HorizontalAlignment.Center };
                 _badge = new Border
                 {
                     MinWidth = 18, Height = 18, CornerRadius = new CornerRadius(9), Background = Brushes.White, Padding = new Thickness(5, 1, 5, 0),

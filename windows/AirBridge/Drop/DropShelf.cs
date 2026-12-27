@@ -85,7 +85,7 @@ namespace AirBridge.Drop
             private readonly Border _dock;
             private readonly Canvas _canvas = new();
             private readonly ScaleTransform _dockScale = new(0.85, 0.85);
-            private readonly TextBlock _header = DropUi.Text("", 12, DropUi.Muted, FontWeights.SemiBold);
+            private readonly TextBlock _header = DropUi.Text("", 12, DropUi.Muted, FontWeights.Medium);
             private readonly Border _headerClose;
             private readonly List<Bubble> _bubbles = new();
             private readonly DispatcherTimer _collapse = new() { Interval = TimeSpan.FromMilliseconds(300) };
@@ -116,7 +116,7 @@ namespace AirBridge.Drop
                 };
                 var pillContent = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 pillContent.Children.Add(DropUi.Glyph(DropUi.GDrop, 12, DropUi.Muted));
-                var pillText = DropUi.Text(Words.T("Drop"), 12, DropUi.Muted, FontWeights.SemiBold);
+                var pillText = DropUi.Text(Words.T("Drop"), 12, DropUi.Muted, FontWeights.Medium);
                 pillText.Margin = new Thickness(7, 0, 0, 1);
                 pillContent.Children.Add(pillText);
                 _pill.Child = pillContent;
@@ -201,7 +201,7 @@ namespace AirBridge.Drop
                 if (_layout.Mode == DockMode.None)
                 {
                     var hint = new StackPanel { Width = _layout.Width - 2 * DockLayout.Padding };
-                    var t1 = DropUi.Text(Words.T("No devices connected"), 13.5, null, FontWeights.SemiBold);
+                    var t1 = DropUi.Text(Words.T("No devices connected"), 13.5, null, FontWeights.Medium);
                     var t2 = DropUi.Text(Words.T("Pair one from the AirBridge tray menu."), 12, DropUi.Muted);
                     t1.HorizontalAlignment = t2.HorizontalAlignment = HorizontalAlignment.Center;
                     hint.Children.Add(t1);
@@ -398,7 +398,7 @@ namespace AirBridge.Drop
                 Children.Add(_disc);
 
                 double nameWidth = single ? 140 : 86;
-                _name = DropUi.Text(peer.Name, single ? 12.5 : 11.5, DropUi.Muted, single ? FontWeights.SemiBold : FontWeights.Normal);
+                _name = DropUi.Text(peer.Name, single ? 12.5 : 11.5, DropUi.Muted, single ? FontWeights.Medium : FontWeights.Normal);
                 _name.Width = nameWidth;
                 _name.TextAlignment = TextAlignment.Center;
                 SetLeft(_name, slot.X - nameWidth / 2);

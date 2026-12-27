@@ -3,7 +3,7 @@
         xmlns:w="clr-namespace:AirBridge"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{w:T 'AirBridge pairing request'}" Width="380" SizeToContent="Height"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource AB.Background}"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource AB.Background}"
         Topmost="True" ShowInTaskbar="True" ResizeMode="NoResize">
     <Border Style="{StaticResource AB.Window.Card}">
         <StackPanel Margin="24">
@@ -12,7 +12,7 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource AB.Fill}">
+                <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource AB.Surface}">
                     <TextBlock Style="{StaticResource AB.Glyph}" Text="{StaticResource AB.G.Link}" FontSize="18"/>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
@@ -21,7 +21,7 @@
                 </StackPanel>
             </Grid>
 
-            <Border Background="{StaticResource AB.Fill}" CornerRadius="12" Padding="16,14">
+            <Border Background="{DynamicResource AB.Surface}" CornerRadius="12" Padding="16,14">
                 <StackPanel>
                     <TextBlock Style="{StaticResource AB.Text.Caption}" Text="{w:T 'Confirmation code'}" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="DigitsText" Style="{StaticResource AB.Text.Digits}" Margin="0,4,0,0"

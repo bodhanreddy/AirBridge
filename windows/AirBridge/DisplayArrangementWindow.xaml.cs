@@ -36,7 +36,8 @@ namespace AirBridge
         public DisplayArrangementWindow()
         {
             InitializeComponent();
-            UiKit.Dark(this);
+            Theme.Follow(this, OnExternalChange);
+            UiKit.TitleBar(this);
             UiKit.Standard(this, 900, 600);
             Loaded += OnLoaded;
             Closed += OnClosed;
@@ -84,7 +85,7 @@ namespace AirBridge
         // ------------------------------------------------------------------ edge glow colour
 
         private static readonly string[] GlowChoices =
-            { "#5B9DFF", "#F4F4F6", "#FF7A7A", "#FFC53D", "#34D399", "#22D3EE", "#A78BFA", "#F472B6", "#FB923C" };
+            { "#C2410C", "#5B9DFF", "#F4F4F6", "#FF7A7A", "#FFC53D", "#34D399", "#22D3EE", "#A78BFA", "#F472B6", "#FB923C" };
 
         private void BuildGlowSwatches(string current)
         {
@@ -97,7 +98,7 @@ namespace AirBridge
                 {
                     Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 8, 8), Cursor = Cursors.Hand,
                     Background = new SolidColorBrush(c), BorderThickness = new Thickness(2),
-                    BorderBrush = on ? Brushes.White : Brushes.Transparent, Tag = hex, Focusable = true,
+                    BorderBrush = on ? Res("AB.Foreground") : Brushes.Transparent, Tag = hex, Focusable = true,
                 };
                 AutomationProperties.SetName(swatch, Words.T("Edge glow {0}", hex) + (on ? ", selected" : ""));
                 swatch.MouseLeftButtonUp += (_, _) => Layout.SetEdgeColor(hex);
@@ -177,7 +178,7 @@ namespace AirBridge
                 var outline = new Rectangle
                 {
                     Width = _boxW + 2, Height = _boxH + 2,
-                    Stroke = Res("BorderBrush"),
+                    Stroke = Res("AB.Line"),
                     StrokeDashArray = new DoubleCollection { 3, 3 }, StrokeThickness = 1,
                 };
                 Canvas.SetLeft(outline, _boxL - 1); Canvas.SetTop(outline, _boxT - 1);
@@ -190,13 +191,13 @@ namespace AirBridge
                     var mon = new Border
                     {
                         Width = Math.Max(4, b.Width * scale - 2), Height = Math.Max(4, b.Height * scale - 2),
-                        Background = Res(m.Primary ? "Secondary" : Words.T("Muted")),
-                        BorderBrush = Res("BorderBrush"), BorderThickness = new Thickness(1),
+                        Background = Res(m.Primary ? "AB.Line" : "AB.Surface"),
+                        BorderBrush = Res("AB.Line"), BorderThickness = new Thickness(1),
                         CornerRadius = new CornerRadius(6),
                         Child = new TextBlock
                         {
                             Text = $"{n}{(m.Primary ? " · " + Words.T("Primary") : "")}\n{b.Width}×{b.Height}",
-                            Foreground = Res("Foreground"), FontSize = 12, TextAlignment = TextAlignment.Center,
+                            Foreground = Res("AB.Foreground"), FontSize = 12, TextAlignment = TextAlignment.Center,
                             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                         },
                         ToolTip = $"{m.Device}  {b.Width}×{b.Height} at ({b.Left},{b.Top}), {m.Scale * 100:0}%",
@@ -247,18 +248,18 @@ namespace AirBridge
             string? controlling = ControlState.ControllingId, controlledBy = ControlState.ControlledById;
             if (controlling != null)
             {
-                LeaseDot.Fill = Res("Accent");
+                LeaseDot.Fill = Res("AB.Foreground");
                 LeaseText.Text = Words.T("Controlling {0} · Esc 3× to return", ControlState.NameOf(controlling));
             }
             else if (controlledBy != null)
             {
-                LeaseDot.Fill = Res("Accent");
+                LeaseDot.Fill = Res("AB.Foreground");
                 LeaseText.Text = Words.T("Controlled by {0}", ControlState.NameOf(controlledBy)) +
                     (ControlState.ControlledExplicit ? (" " + Words.T("· its cursor is on this PC")) : (" " + Words.T("· trackpad or touch input")));
             }
             else
             {
-                LeaseDot.Fill = Res("MutedForeground");
+                LeaseDot.Fill = Res("AB.MutedForeground");
                 LeaseText.Text = Words.T("Not controlling or being controlled");
             }
         }
@@ -276,7 +277,7 @@ namespace AirBridge
                 var grid = new Grid { Margin = new Thickness(0, 4, 0, 4) };
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                row = (new TextBlock { FontSize = 13, Foreground = Res("Foreground"), TextTrimming = TextTrimming.CharacterEllipsis },
+                row = (new TextBlock { FontSize = 13, Foreground = Res("AB.Foreground"), TextTrimming = TextTrimming.CharacterEllipsis },
                        new TextBlock { FontSize = 11, Margin = new Thickness(0, 2, 0, 0) },
                        new CheckBox { Style = (Style)FindResource("Switch"), IsChecked = enabled, Tag = edge, VerticalAlignment = VerticalAlignment.Center });
                 grid.Children.Add(new StackPanel { Children = { row.Line, row.Sub } });
@@ -291,18 +292,18 @@ namespace AirBridge
             }
             row.Line.Inlines.Clear();
             row.Line.Inlines.Add(new System.Windows.Documents.Run($"{edge} edge "));
-            row.Line.Inlines.Add(new System.Windows.Documents.Run("→ ") { Foreground = Res("MutedForeground") });
+            row.Line.Inlines.Add(new System.Windows.Documents.Run("→ ") { Foreground = Res("AB.MutedForeground") });
             row.Line.Inlines.Add(new System.Windows.Documents.Run(here.Count == 0 ? Words.T("nothing") : string.Join(", ", here.Select(r => here.Count == 1 ? r.Name : $"{r.Name} {r.Placement!.Size * 100:0}%")))
             {
-                Foreground = assigned == null ? Res("MutedForeground") : Res("Foreground"),
-                FontWeight = assigned == null ? FontWeights.Normal : FontWeights.SemiBold,
+                Foreground = assigned == null ? Res("AB.MutedForeground") : Res("AB.Foreground"),
+                FontWeight = assigned == null ? FontWeights.Normal : FontWeights.Medium,
             });
             row.Sub.Text = assigned == null ? Words.T("No device on this edge")
                 : ControlState.ControllingId == assigned.Id ? Words.T("Controlling now")
                 : !assigned.Online ? Words.T("Offline · this edge does nothing")
                 : !enabled ? Words.T("Crossing turned off")
                 : here.Count > 1 ? Words.T("Shared · push through at the part that leads there") : Words.T("Online · push through to control");
-            row.Sub.Foreground = assigned != null && ControlState.ControllingId == assigned.Id ? Res("Accent") : Res("MutedForeground");
+            row.Sub.Foreground = assigned != null && ControlState.ControllingId == assigned.Id ? Res("AB.Foreground") : Res("AB.MutedForeground");
             if (row.Toggle.IsChecked != enabled) row.Toggle.IsChecked = enabled;
             row.Toggle.ToolTip = Words.T("Crossing through the {0} edge is {1}", Words.T(edge.ToString().ToLowerInvariant()), Words.T(enabled ? "on" : "off"));
         }
@@ -336,8 +337,8 @@ namespace AirBridge
             bool lit = r.Online && edgeEnabled;
             var tile = new Border
             {
-                Background = Res(lit ? "Accent" : "Secondary"),
-                BorderBrush = active ? Brushes.White : Res(lit ? "Accent" : "BorderBrush"),
+                Background = Res(lit ? "AB.Foreground" : "AB.Line"),
+                BorderBrush = active ? Res("AB.Accent") : Res(lit ? "AB.Foreground" : "AB.Line"),
                 BorderThickness = new Thickness(active ? 2 : 1),
                 CornerRadius = new CornerRadius(8),
                 Cursor = Cursors.SizeAll,
@@ -345,7 +346,7 @@ namespace AirBridge
                 ToolTip = !r.Online ? Words.T("{0} (offline)", r.Name) : !edgeEnabled ? Words.T("{0} (crossing off)", r.Name) : active ? Words.T("{0} (controlling now)", r.Name) : r.Name,
                 Child = new TextBlock
                 {
-                    Text = r.Name, Foreground = Res(lit ? "OnAccent" : "Foreground"), FontSize = 11, FontWeight = FontWeights.SemiBold,
+                    Text = r.Name, Foreground = Res(lit ? "AB.Background" : "AB.Foreground"), FontSize = 11, FontWeight = FontWeights.Medium,
                     TextWrapping = TextWrapping.WrapWithOverflow, TextTrimming = TextTrimming.CharacterEllipsis, TextAlignment = TextAlignment.Center, // breaks between words only
                     HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3),
                 },
@@ -384,13 +385,13 @@ namespace AirBridge
             name.Children.Add(new Ellipse
             {
                 Width = 8, Height = 8, VerticalAlignment = VerticalAlignment.Center,
-                Fill = Res(r.Online ? "Accent" : "BorderBrush"),
+                Fill = Res(r.Online ? "AB.Foreground" : "AB.Line"),
                 ToolTip = r.Online ? Words.T("Online") : Words.T("Offline"),
             });
             name.Children.Add(new TextBlock
             {
                 Text = r.Online ? r.Name : Words.T("{0}  (offline)", r.Name),
-                Foreground = Res(r.Online ? "Foreground" : "MutedForeground"),
+                Foreground = Res(r.Online ? "AB.Foreground" : "AB.MutedForeground"),
                 FontSize = 13, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis,
             });
@@ -411,7 +412,7 @@ namespace AirBridge
                     return b;
                 }
                 seg.Children.Add(Step("\uE738", Words.T("Less of the edge"), Math.Max(10, (pct - 1) / 5 * 5)));
-                seg.Children.Add(new TextBlock { Text = pct + "%", Width = 38, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 12, Foreground = Res("Foreground"), ToolTip = Words.T("How much of the edge leads there") });
+                seg.Children.Add(new TextBlock { Text = pct + "%", Width = 38, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 12, Foreground = Res("AB.Foreground"), ToolTip = Words.T("How much of the edge leads there") });
                 seg.Children.Add(Step("\uE710", Words.T("More of the edge"), Math.Min(100, pct / 5 * 5 + 5)));
                 seg.Children.Add(new Border { Width = 14 });
             }

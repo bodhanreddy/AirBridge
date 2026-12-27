@@ -144,7 +144,7 @@ namespace AirBridge.Input
                 if (hex == _hex) return;
                 _hex = hex;
                 try { _bar.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
-                catch (Exception) { _bar.Background = new SolidColorBrush(Color.FromRgb(0x5B, 0x9D, 0xFF)); }
+                catch (Exception) { _bar.Background = new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C)); }
             }
 
             public void ShowCharge(IRect r, double level)

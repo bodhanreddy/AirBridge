@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{w:T 'Send via AirBridge'}" Height="440" Width="640"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
-        Background="{StaticResource AB.Background}" Topmost="True">
+        Background="{DynamicResource AB.Background}" Topmost="True">
     <Border Style="{StaticResource AB.Window.Card}">
         <Grid Margin="20">
             <Grid.RowDefinitions>
@@ -25,7 +25,7 @@
 
             <!-- §10.1: bring up a Wi-Fi Direct link to the phone first, then send on it (falls back to the current connection). -->
             <StackPanel Grid.Row="2">
-                <CheckBox x:Name="FastBox" Margin="4,8,4,0" Foreground="{StaticResource AB.Foreground}" Cursor="Hand"
+                <CheckBox x:Name="FastBox" Margin="4,8,4,0" Foreground="{DynamicResource AB.Foreground}" Cursor="Hand"
                       VerticalContentAlignment="Center" IsEnabled="False"
                       ToolTip="{w:T 'Phones only: the PC hosts a Wi-Fi Direct network the phone joins for this transfer. Works without a shared Wi-Fi.'}"
                       AutomationProperties.Name="{w:T 'Send fast over Wi-Fi Direct'}">
@@ -42,7 +42,7 @@
                 </Button>
             </StackPanel>
 
-            <TextBlock Grid.Row="3" x:Name="StatusText" Style="{StaticResource AB.Text.Caption}" Foreground="{StaticResource AB.Warning}"
+            <TextBlock Grid.Row="3" x:Name="StatusText" Style="{StaticResource AB.Text.Caption}" Foreground="{DynamicResource AB.Warning}"
                        TextAlignment="Center" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
 
             <Grid Grid.Row="4" Margin="0,14,0,0">
