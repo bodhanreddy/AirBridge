@@ -25,9 +25,9 @@ namespace AirBridge.AirWeb
         public AirWebWindow()
         {
             InitializeComponent();
-            UiKit.Dark(this);
+            Theme.Follow(this, Queue);
+            UiKit.TitleBar(this);
             UiKit.Standard(this);
-            UiKit.Glass(this);
             AirWebHost.StateChanged += Queue;
             _tick.Tick += (_, _) => PaintShort();
             Loaded += (_, _) => { AirWebHost.Ensure(); Refresh(); };
@@ -66,7 +66,7 @@ namespace AirBridge.AirWeb
 
             var peers = s.Peers;
             bool live = s.Port != 0;
-            StatusDot.Fill = s.Failed ? Res("AB.Warning") : live && net ? Res("AB.Success") : Res("AB.Border");
+            StatusDot.Fill = s.Failed ? Res("AB.Warning") : live && net ? Res("AB.Accent") : Res("AB.Line");
             StatusText.Text = s.Failed ? Words.T("Couldn't start") : !live ? "Starting" : !net ? Words.T("No network")
                 : peers.Count == 0 ? Words.T("Live") : peers.Count == 1 ? "1 device" : Words.T("{0} devices", peers.Count);
             PeersText.Text = peers.Count == 0 ? Words.T("No one yet. Everyone who joins sees the same files and can add or download.")
@@ -112,7 +112,7 @@ namespace AirBridge.AirWeb
         private Border Row(string title, string sub, double? progress, string? actionGlyph, string actionLabel, Action action)
         {
             var row = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 6, 4, 6), Margin = new Thickness(0, 0, 0, 2), Background = Brushes.Transparent };
-            row.MouseEnter += (_, _) => row.Background = Res("AB.RowHover");
+            row.MouseEnter += (_, _) => row.Background = Res("AB.HoverOverlay");
             row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

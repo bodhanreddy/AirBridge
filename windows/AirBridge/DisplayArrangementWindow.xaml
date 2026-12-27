@@ -3,47 +3,27 @@
         xmlns:w="clr-namespace:AirBridge"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{w:T 'Arrange Displays'}" Width="776" Height="700" MinWidth="560" MinHeight="420"
-        Background="{StaticResource AB.Charcoal}" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
-        FontFamily="Segoe UI Variable Text, Segoe UI" TextOptions.TextFormattingMode="Display"
+        Background="{DynamicResource AB.Background}" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
+        FontFamily="{StaticResource AB.Font}" TextOptions.TextFormattingMode="Display"
         >
 
     <!-- No emoji icons: vector paths only. -->
     <Window.Resources>
-        <Color x:Key="CBackground">#0F0F11</Color>
-        <Color x:Key="CCard">#1B1B1E</Color>
-        <Color x:Key="CMuted">#27272B</Color>
-        <Color x:Key="CSecondary">#34343A</Color>
-        <Color x:Key="CBorder">#45454C</Color>
-        <Color x:Key="CForeground">#F4F4F6</Color>
-        <Color x:Key="CMutedForeground">#A1A1A8</Color>
-        <Color x:Key="CAccent">#F4F4F6</Color>
-        <Color x:Key="COnAccent">#0F0F11</Color>
-
-        <SolidColorBrush x:Key="Background" Color="{StaticResource CBackground}"/>
-        <SolidColorBrush x:Key="Card" Color="#0FFFFFFF"/>
-        <SolidColorBrush x:Key="Muted" Color="{StaticResource CMuted}"/>
-        <SolidColorBrush x:Key="Secondary" Color="{StaticResource CSecondary}"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource CBorder}"/>
-        <SolidColorBrush x:Key="Foreground" Color="{StaticResource CForeground}"/>
-        <SolidColorBrush x:Key="MutedForeground" Color="{StaticResource CMutedForeground}"/>
-        <SolidColorBrush x:Key="Accent" Color="{StaticResource CAccent}"/>
-        <SolidColorBrush x:Key="OnAccent" Color="{StaticResource COnAccent}"/>
-
         <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AB.Foreground}"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource MutedForeground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AB.MutedForeground}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <!-- Segmented choice (edge per device, push-through strength). Hover = overlay fade; checked = accent fill. -->
         <Style x:Key="Segment" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource MutedForeground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AB.MutedForeground}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,0,4,0"/>
@@ -52,38 +32,17 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Grid>
-                            <Border x:Name="Fill" CornerRadius="6" BorderThickness="1">
-                                <Border.Background>
-                                    <SolidColorBrush Color="{StaticResource CMuted}"/>
-                                </Border.Background>
-                                <Border.BorderBrush>
-                                    <SolidColorBrush Color="{StaticResource CMuted}"/>
-                                </Border.BorderBrush>
-                            </Border>
-                            <Border x:Name="Hover" CornerRadius="6" Background="White" Opacity="0"/>
-                            <Border x:Name="Ring" CornerRadius="6" BorderBrush="White" BorderThickness="2" Opacity="0"/>
+                            <Border x:Name="Fill" CornerRadius="6" BorderThickness="1" Background="{DynamicResource AB.Surface}" BorderBrush="{DynamicResource AB.Line}"/>
+                            <Border x:Name="Hover" CornerRadius="6" Background="{DynamicResource AB.Foreground}" Opacity="0"/>
+                            <Border x:Name="Ring" CornerRadius="6" BorderBrush="{DynamicResource AB.Accent}" BorderThickness="2" Opacity="0"/>
                             <ContentPresenter Margin="12,5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource OnAccent}"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Background.Color" To="{StaticResource CAccent}" Duration="0:0:0.18"/>
-                                            <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="BorderBrush.Color" To="{StaticResource CAccent}" Duration="0:0:0.18"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Background.Color" To="{StaticResource CMuted}" Duration="0:0:0.18"/>
-                                            <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="BorderBrush.Color" To="{StaticResource CMuted}" Duration="0:0:0.18"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
+                                <Setter Property="Foreground" Value="{DynamicResource AB.Background}"/>
+                                <Setter Property="FontWeight" Value="Medium"/>
+                                <Setter TargetName="Fill" Property="Background" Value="{DynamicResource AB.Foreground}"/>
+                                <Setter TargetName="Fill" Property="BorderBrush" Value="{DynamicResource AB.Foreground}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Trigger.EnterActions>
@@ -115,7 +74,7 @@
 
         <!-- Switch-style checkbox. -->
         <Style x:Key="Switch" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AB.Foreground}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -128,13 +87,9 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Grid Width="36" Height="20" VerticalAlignment="Center">
-                                <Border x:Name="Track" CornerRadius="10">
-                                    <Border.Background>
-                                        <SolidColorBrush Color="{StaticResource CSecondary}"/>
-                                    </Border.Background>
-                                </Border>
-                                <Border x:Name="Ring" CornerRadius="10" BorderBrush="White" BorderThickness="2" Margin="-3" Opacity="0"/>
-                                <Ellipse x:Name="Knob" Width="14" Height="14" Fill="{StaticResource Foreground}" HorizontalAlignment="Left" Margin="3,0,0,0">
+                                <Border x:Name="Track" CornerRadius="10" Background="{DynamicResource AB.Line}"/>
+                                <Border x:Name="Ring" CornerRadius="10" BorderBrush="{DynamicResource AB.Accent}" BorderThickness="2" Margin="-3" Opacity="0"/>
+                                <Ellipse x:Name="Knob" Width="14" Height="14" Fill="{DynamicResource AB.Foreground}" HorizontalAlignment="Left" Margin="3,0,0,0">
                                     <Ellipse.RenderTransform>
                                         <TranslateTransform X="0"/>
                                     </Ellipse.RenderTransform>
@@ -144,11 +99,11 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Knob" Property="Fill" Value="{StaticResource OnAccent}"/>
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AB.Background}"/>
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AB.Foreground}"/>
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="Background.Color" To="{StaticResource CAccent}" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="RenderTransform.X" To="16" Duration="0:0:0.18"/>
                                         </Storyboard>
                                     </BeginStoryboard>
@@ -156,7 +111,6 @@
                                 <Trigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="Background.Color" To="{StaticResource CSecondary}" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="0:0:0.18"/>
                                         </Storyboard>
                                     </BeginStoryboard>
@@ -181,8 +135,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid Width="32" Height="32">
-                            <Border x:Name="Hover" CornerRadius="8" Background="White" Opacity="0"/>
-                            <Border x:Name="Ring" CornerRadius="8" BorderBrush="White" BorderThickness="2" Opacity="0"/>
+                            <Border x:Name="Hover" CornerRadius="8" Background="{DynamicResource AB.Foreground}" Opacity="0"/>
+                            <Border x:Name="Ring" CornerRadius="8" BorderBrush="{DynamicResource AB.Accent}" BorderThickness="2" Opacity="0"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -226,24 +180,24 @@
             <!-- Header -->
             <Grid Grid.Row="0" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Text="{w:T 'Arrange displays'}" Foreground="{StaticResource Foreground}" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock Text="{w:T 'Arrange displays'}" Foreground="{DynamicResource AB.Foreground}" FontSize="18" FontWeight="Medium"/>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
                                Text="{w:T 'Put each device where it really sits. Push the pointer through that side to reach it. Two devices can share a side.'}"/>
                 </StackPanel>
             </Grid>
 
             <!-- Lease state -->
-            <Border Grid.Row="1" Background="{StaticResource Card}" CornerRadius="10" Padding="12,8" Margin="0,0,0,12">
+            <Border Grid.Row="1" Background="{DynamicResource AB.Surface}" CornerRadius="10" Padding="12,8" Margin="0,0,0,12">
                 <StackPanel Orientation="Horizontal">
-                    <Ellipse x:Name="LeaseDot" Width="8" Height="8" VerticalAlignment="Center" Fill="{StaticResource MutedForeground}"/>
-                    <TextBlock x:Name="LeaseText" Margin="10,0,0,0" Foreground="{StaticResource Foreground}" FontSize="13" VerticalAlignment="Center"
+                    <Ellipse x:Name="LeaseDot" Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource AB.MutedForeground}"/>
+                    <TextBlock x:Name="LeaseText" Margin="10,0,0,0" Foreground="{DynamicResource AB.Foreground}" FontSize="13" VerticalAlignment="Center"
                                Text="{w:T 'Not controlling or being controlled'}"/>
                 </StackPanel>
             </Border>
 
             <!-- Desktop layout -->
             <StackPanel Grid.Row="2">
-                <Border Background="{StaticResource Card}" CornerRadius="12" ClipToBounds="True">
+                <Border Background="{DynamicResource AB.Surface}" CornerRadius="12" ClipToBounds="True">
                     <Canvas x:Name="LayoutCanvas" Width="780" Height="272" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Transparent"/>
                 </Border>
                 <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
@@ -251,7 +205,7 @@
             </StackPanel>
 
             <!-- Devices -->
-            <Border Grid.Row="3" Background="{StaticResource Card}" CornerRadius="12" Padding="16" Margin="0,16,0,0">
+            <Border Grid.Row="3" Background="{DynamicResource AB.Surface}" CornerRadius="12" Padding="16" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitle}" Text="{w:T 'Devices'}"/>
                     <StackPanel x:Name="PeerRows"/>
@@ -266,14 +220,14 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="{StaticResource Card}" CornerRadius="12" Padding="16">
+                <Border Grid.Column="0" Background="{DynamicResource AB.Surface}" CornerRadius="12" Padding="16">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{w:T 'Edges'}"/>
                         <StackPanel x:Name="EdgeRows"/>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Background="{StaticResource Card}" CornerRadius="12" Padding="16">
+                <Border Grid.Column="2" Background="{DynamicResource AB.Surface}" CornerRadius="12" Padding="16">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{w:T 'Crossing'}"/>
                         <TextBlock Style="{StaticResource Hint}" Text="{w:T 'Push-through strength'}" Margin="0,0,0,6"/>

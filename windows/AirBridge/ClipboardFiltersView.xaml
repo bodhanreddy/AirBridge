@@ -1,0 +1,40 @@
+<UserControl x:Class="AirBridge.ClipboardFiltersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:w="clr-namespace:AirBridge">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <StackPanel>
+            <TextBlock Style="{StaticResource AB.Text.Title}" FontSize="20" Margin="0,0,0,8" Text="{w:T 'Never send'}"/>
+            <TextBlock Style="{StaticResource AB.Text.Caption}" FontSize="14" Text="{w:T 'Copied text that matches a rule stays on this PC'}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+            <ItemsControl x:Name="FiltersList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{DynamicResource AB.Line}" BorderThickness="0,1,0,0" MinHeight="56" Padding="0,8">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{w:T 'Delete'}" Style="{StaticResource AB.Button.Secondary}" MinHeight="32" Padding="12,0" Margin="16,0,0,0" Click="Delete_Click"/>
+                                <TextBlock DockPanel.Dock="Left" Width="120" Style="{StaticResource AB.Text}" FontSize="14" Foreground="{DynamicResource AB.MutedForeground}" Text="{Binding Type}" VerticalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource AB.Text}" FontSize="14" Text="{Binding Keyword}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border BorderBrush="{DynamicResource AB.Line}" BorderThickness="0,1,0,0" Padding="0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <!-- the items are in the order of FilterType -->
+                    <ComboBox x:Name="TypeCombo" Style="{StaticResource AB.ComboBox}" Width="140" Margin="0,0,8,0" SelectedIndex="0" AutomationProperties.Name="{w:T 'Rule type'}">
+                        <ComboBoxItem Content="{w:T 'Starts With'}"/>
+                        <ComboBoxItem Content="{w:T 'Ends With'}"/>
+                        <ComboBoxItem Content="{w:T 'Contains'}"/>
+                    </ComboBox>
+                    <TextBox x:Name="KeywordInput" Grid.Column="1" Style="{StaticResource AB.TextBox}" KeyDown="Keyword_KeyDown" AutomationProperties.Name="{w:T 'Keyword'}"/>
+                    <Button Grid.Column="2" Content="{w:T 'Add rule'}" Style="{StaticResource AB.Button.Primary}" Margin="8,0,0,0" Click="Add_Click"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

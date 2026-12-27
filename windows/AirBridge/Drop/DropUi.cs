@@ -12,21 +12,56 @@ namespace AirBridge.Drop
     /// <summary>Look and motion shared by the drop shelf and the transfer cards: calm graphite, white text, soft springs.</summary>
     internal static class DropUi
     {
-        public static readonly Brush Card = Frozen(Color.FromArgb(0xF2, 0x23, 0x24, 0x27));
-        public static readonly Brush CardBorder = Frozen(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush Foreground = Frozen(Color.FromRgb(0xF2, 0xF2, 0xF3));
-        public static readonly Brush Muted = Frozen(Color.FromRgb(0x9C, 0x9F, 0xA6));
-        public static readonly Brush Track = Frozen(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush Ring = Frozen(Color.FromArgb(0xD9, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush BubbleFill = Frozen(Color.FromArgb(0x12, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush BubbleHot = Frozen(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush BubbleStroke = Frozen(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush BubbleStrokeHot = Frozen(Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush PillBg = Frozen(Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush PillBgHover = Frozen(Color.FromArgb(0x2C, 0xFF, 0xFF, 0xFF));
-        public static readonly Brush ProminentBg = Frozen(Color.FromArgb(0xE6, 0xF2, 0xF2, 0xF3));
-        public static readonly Brush ProminentBgHover = Frozen(Color.FromRgb(0xFF, 0xFF, 0xFF));
-        public static readonly Brush ProminentFg = Frozen(Color.FromRgb(0x1C, 0x1D, 0x20));
+        // Shared brushes, not frozen: recolouring them changes cards already on screen. Made and used on the UI thread only.
+        public static readonly SolidColorBrush Card = new();
+        public static readonly SolidColorBrush CardBorder = new();
+        public static readonly SolidColorBrush Foreground = new();
+        public static readonly SolidColorBrush Muted = new();
+        public static readonly SolidColorBrush Track = new();
+        public static readonly SolidColorBrush Ring = new();
+        public static readonly SolidColorBrush BubbleFill = new();
+        public static readonly SolidColorBrush BubbleHot = new();
+        public static readonly SolidColorBrush BubbleStroke = new();
+        public static readonly SolidColorBrush BubbleStrokeHot = new();
+        public static readonly SolidColorBrush PillBg = new();
+        public static readonly SolidColorBrush PillBgHover = new();
+        public static readonly SolidColorBrush ProminentBg = new();
+        public static readonly SolidColorBrush ProminentBgHover = new();
+        public static readonly SolidColorBrush ProminentFg = new();
+
+        private static readonly (SolidColorBrush Brush, uint Light, uint Dark)[] Palette =
+        {
+            (Card, 0xF2FFFFFF, 0xF2141414),
+            (CardBorder, 0xFFDEDEDD, 0xFF303030),
+            (Foreground, 0xFF141414, 0xFFEDEDED),
+            (Muted, 0xFF616161, 0xFF9C9C9C),
+            (Track, 0xFFDEDEDD, 0xFF303030),
+            (Ring, 0xFF141414, 0xFFEDEDED),
+            (BubbleFill, 0xFFF2F2F1, 0xFF1E1E1E),
+            (BubbleHot, 0xFFDEDEDD, 0xFF303030),
+            (BubbleStroke, 0xFFDEDEDD, 0xFF303030),
+            (BubbleStrokeHot, 0xFF141414, 0xFFEDEDED),
+            (PillBg, 0xFFF2F2F1, 0xFF1E1E1E),
+            (PillBgHover, 0xFFDEDEDD, 0xFF303030),
+            (ProminentBg, 0xFF141414, 0xFFEDEDED),
+            (ProminentBgHover, 0xFF333333, 0xFFFFFFFF),
+            (ProminentFg, 0xFFFFFFFF, 0xFF141414),
+        };
+
+        static DropUi()
+        {
+            Recolour();
+            Theme.Changed += Recolour;
+        }
+
+        private static void Recolour()
+        {
+            foreach (var (brush, light, dark) in Palette)
+            {
+                uint v = Theme.IsDark ? dark : light;
+                brush.Color = Color.FromArgb((byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v);
+            }
+        }
 
         public static readonly FontFamily Font = new("Segoe UI Variable Text, Segoe UI");
         public static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
@@ -38,7 +73,6 @@ namespace AirBridge.Drop
         public static readonly IEasingFunction Spring = Freeze(new BackEase { Amplitude = 0.35, EasingMode = EasingMode.EaseOut });
         public static readonly IEasingFunction Out = Freeze(new CubicEase { EasingMode = EasingMode.EaseOut });
 
-        private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
         private static IEasingFunction Freeze(EasingFunctionBase e) { e.Freeze(); return e; }
 
         public static string PlatformGlyph(string platform) => platform switch
@@ -81,7 +115,7 @@ namespace AirBridge.Drop
         /// <summary>Small capsule button. Plain controls only (no template), so it works with or without the app theme.</summary>
         public static Border Pill(string text, Action onClick, bool prominent = false)
         {
-            var label = Text(text, 12, prominent ? ProminentFg : Foreground, FontWeights.SemiBold);
+            var label = Text(text, 12, prominent ? ProminentFg : Foreground, FontWeights.Medium);
             var b = new Border
             {
                 Child = label, CornerRadius = new CornerRadius(11), Padding = new Thickness(11, 3, 11, 4),

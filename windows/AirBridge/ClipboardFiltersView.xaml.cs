@@ -1,23 +1,16 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace AirBridge
 {
-    public partial class ClipboardFiltersWindow : Window
+    /// <summary>The Clipboard tab: copied text that matches a rule is never sent.</summary>
+    public partial class ClipboardFiltersView : UserControl
     {
-        public ClipboardFiltersWindow()
+        public ClipboardFiltersView()
         {
             InitializeComponent();
-            UiKit.Dark(this);
-            UiKit.Standard(this, 760, 460);
-            UiKit.Glass(this);
             RefreshList();
-        }
-
-        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.ChangedButton == MouseButton.Left) this.DragMove();
         }
 
         private void RefreshList()
@@ -26,7 +19,16 @@ namespace AirBridge
             FiltersList.ItemsSource = ClipboardManager.Filters;
         }
 
-        private void Add_Click(object sender, RoutedEventArgs e)
+        private void Add_Click(object sender, RoutedEventArgs e) => Add();
+
+        private void Keyword_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            Add();
+            e.Handled = true;
+        }
+
+        private void Add()
         {
             if (string.IsNullOrWhiteSpace(KeywordInput.Text)) return;
 
@@ -50,7 +52,5 @@ namespace AirBridge
                 RefreshList();
             }
         }
-
-        private void Close_Click(object sender, RoutedEventArgs e) => this.Close();
     }
 }

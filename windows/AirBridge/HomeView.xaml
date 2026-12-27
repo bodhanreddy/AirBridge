@@ -1,0 +1,334 @@
+<UserControl x:Class="AirBridge.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:w="clr-namespace:AirBridge"
+             Background="Transparent" AllowDrop="True" Drop="Window_Drop" DragOver="Files_DragOver">
+    <UserControl.Resources>
+        <Style x:Key="Nav" TargetType="RadioButton">
+            <Setter Property="FontFamily" Value="{StaticResource AB.Font}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource AB.MutedForeground}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,32,0"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource AB.FocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource AB.Foreground}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AB.Foreground}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AB.Foreground}"/>
+                                <Setter Property="FontWeight" Value="Medium"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Side" TargetType="RadioButton" BasedOn="{StaticResource AB.Tab}">
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="6" Height="28" Padding="12,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource AB.Foreground}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AB.Background}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AB.Line}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AB.Foreground}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Button" TargetType="Button" BasedOn="{StaticResource AB.Button.Secondary}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+        </Style>
+        <Style x:Key="Small" TargetType="Button" BasedOn="{StaticResource AB.Button.Secondary}">
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="16,0,0,0"/>
+        </Style>
+        <Style x:Key="Word" TargetType="Button" BasedOn="{StaticResource AB.Button.Link}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="{DynamicResource AB.Foreground}"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+        <Style x:Key="Row" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource AB.Line}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+            <Setter Property="MinHeight" Value="52"/>
+            <Setter Property="Padding" Value="0,8"/>
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource AB.Text}">
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style x:Key="Sub" TargetType="TextBlock" BasedOn="{StaticResource AB.Text.Caption}"/>
+        <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource AB.Text.Title}">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- tabs, this PC's name, pause and quit -->
+        <Border DockPanel.Dock="Top" Height="48" Margin="32,0" BorderBrush="{DynamicResource AB.Line}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="TabDesk" Style="{StaticResource Nav}" GroupName="Nav" Content="{w:T 'Desk'}" Checked="Tab_Checked" Click="DeskTab_Click"/>
+                    <RadioButton x:Name="TabTransfers" Style="{StaticResource Nav}" GroupName="Nav" Content="{w:T 'Transfers'}" Checked="Tab_Checked"/>
+                    <RadioButton x:Name="TabClipboard" Style="{StaticResource Nav}" GroupName="Nav" Content="{w:T 'Clipboard'}" Checked="Tab_Checked"/>
+                    <RadioButton x:Name="TabSettings" Style="{StaticResource Nav}" GroupName="Nav" Content="{w:T 'Settings'}" Checked="Tab_Checked"/>
+                </StackPanel>
+                <DockPanel Grid.Column="1" LastChildFill="True">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Word}" Content="{w:T 'Quit AirBridge'}" Click="Quit_Click" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" x:Name="PauseButton" Style="{StaticResource Word}" Click="Pause_Click" VerticalAlignment="Center"/>
+                    <Grid HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="RenameRow" Style="{StaticResource AB.Button.Link}" FontSize="14" Click="RenameRow_Click" ToolTip="{w:T 'Rename this PC'}"
+                                AutomationProperties.Name="{w:T 'Rename this PC'}">
+                            <Button.Content>
+                                <TextBlock x:Name="DeviceNameText" TextTrimming="CharacterEllipsis"/>
+                            </Button.Content>
+                        </Button>
+                        <StackPanel x:Name="RenameEdit" Orientation="Horizontal" Visibility="Collapsed">
+                            <TextBox x:Name="NameBox" Style="{StaticResource AB.TextBox}" Width="160" MinHeight="32" MaxLength="40" KeyDown="NameBox_KeyDown"
+                                     AutomationProperties.Name="{w:T 'New name for this PC'}"/>
+                            <Button Content="{w:T 'Save'}" Style="{StaticResource AB.Button.Primary}" Margin="6,0,0,0" MinHeight="32" Padding="10,0" Click="NameSave_Click"/>
+                            <Button Content="{w:T 'Cancel'}" Style="{StaticResource AB.Button.Secondary}" Margin="6,0,0,0" MinHeight="32" Padding="8,0" Click="NameCancel_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="Scroll" Style="{StaticResource AB.ScrollViewer}">
+            <Grid Margin="32,24">
+                <!-- Desk -->
+                <StackPanel x:Name="DeskPage">
+                    <ContentControl x:Name="UpdatePanel" Focusable="False"/>
+                    <StackPanel x:Name="BannerPanel"/>
+
+                    <Border Background="{DynamicResource AB.Surface}" CornerRadius="12" Height="416">
+                        <Grid>
+                            <Canvas Width="680" Height="416" HorizontalAlignment="Center">
+                                <Border Canvas.Left="148" Canvas.Top="100" Width="384" Height="216" BorderThickness="6" CornerRadius="8"
+                                        BorderBrush="{DynamicResource AB.Foreground}" Background="{DynamicResource AB.Background}">
+                                    <TextBlock Style="{StaticResource Label}" Foreground="{DynamicResource AB.MutedForeground}" Text="{w:T 'This PC'}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" MouseLeftButtonUp="Title_MouseLeftButtonUp"/>
+                                </Border>
+                                <Button x:Name="DeviceShape" Click="DeviceShape_Click" Drop="Device_Drop" DragOver="Files_DragOver" AllowDrop="True"
+                                        Cursor="Hand" FocusVisualStyle="{StaticResource AB.FocusVisual}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="DeviceBorder" Background="{DynamicResource AB.Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="4" CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <StackPanel Margin="4,0">
+                                        <TextBlock x:Name="DeviceName" Style="{StaticResource Label}" FontWeight="Medium" TextAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="DeviceHint" Style="{StaticResource Sub}" TextAlignment="Center" Text="{w:T 'Drop files here'}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Rectangle x:Name="CrossEdge" Fill="{DynamicResource AB.Accent}" IsHitTestVisible="False"/>
+                            </Canvas>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="16">
+                                <Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="StatusText" Style="{StaticResource AB.Text}" MaxWidth="240" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel x:Name="Sides" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12"
+                                        AutomationProperties.Name="{w:T 'Where the device sits'}">
+                                <RadioButton x:Name="SideLeft" Style="{StaticResource Side}" GroupName="Sides" Content="{w:T 'Left'}" Tag="left" Click="Side_Click"/>
+                                <RadioButton x:Name="SideRight" Style="{StaticResource Side}" GroupName="Sides" Content="{w:T 'Right'}" Tag="right" Click="Side_Click"/>
+                                <RadioButton x:Name="SideTop" Style="{StaticResource Side}" GroupName="Sides" Content="{w:T 'Top'}" Tag="top" Click="Side_Click"/>
+                                <RadioButton x:Name="SideBottom" Style="{StaticResource Side}" GroupName="Sides" Content="{w:T 'Bottom'}" Tag="bottom" Click="Side_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="CrossHint" Style="{StaticResource Sub}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16" MaxWidth="220"/>
+                            <Button x:Name="CrossingButton" Style="{StaticResource Small}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16"
+                                    Content="{w:T 'Crossing options'}" Click="OpenArrangement_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <DockPanel Margin="0,20,0,4">
+                        <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Button}" Margin="0,0,0,8" Content="{w:T 'Add device'}" Click="AddDevice_Click" VerticalAlignment="Top"/>
+                        <WrapPanel>
+                            <Button x:Name="SendButton" Style="{StaticResource AB.Button.Primary}" FontSize="14" Padding="16,0" Margin="0,0,8,8" Content="{w:T 'Send files'}" Click="SendFiles_Click"/>
+                            <Button x:Name="MirrorButton" Style="{StaticResource Button}" Click="Mirror_Click"/>
+                            <Button x:Name="NotifsButton" Style="{StaticResource Button}" Click="OpenPhoneNotifs_Click"/>
+                            <Button x:Name="MoreButton" Style="{StaticResource Button}" Content="{w:T 'More'}" Click="More_Click"/>
+                        </WrapPanel>
+                    </DockPanel>
+
+                    <StackPanel x:Name="PeersPanel"/>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="AirWebOpen" Style="{StaticResource Small}" Click="AirWeb_Click"/>
+                                <Button x:Name="AirWebStop" Style="{StaticResource Small}" Margin="8,0,0,0" Content="{w:T 'Stop'}" Click="StopAirWeb_Click" AutomationProperties.Name="{w:T 'Stop AirWeb'}"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                <Run FontWeight="Medium" Text="AirWeb"/><Run Text="   "/><Run x:Name="AirWebSub" Foreground="{DynamicResource AB.MutedForeground}"/>
+                            </TextBlock>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Add a device -->
+                <Grid x:Name="AddPage" Visibility="Collapsed" VerticalAlignment="Top">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="48"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Background="White" CornerRadius="12" Padding="24" BorderBrush="{DynamicResource AB.Line}" BorderThickness="1" VerticalAlignment="Top">
+                        <Grid Width="270" Height="270">
+                            <Image x:Name="QrCodeImage" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{w:T 'Pairing QR code'}"/>
+                            <TextBlock x:Name="QrPlaceholder" Text="{w:T 'Starting…'}" Foreground="#444444" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource AB.Text.Title}" FontSize="32" Margin="0,0,0,12" Text="{w:T 'Scan with your phone'}"/>
+                        <TextBlock Style="{StaticResource Label}" MaxWidth="420" HorizontalAlignment="Left"
+                                   Text="{w:T 'Open AirBridge on your phone and scan this code. Or pick this PC in the phone\'s list and confirm the 6-digit code.'}"/>
+                        <TextBlock x:Name="AddressText" Style="{StaticResource Sub}" FontFamily="{StaticResource AB.MonoFont}" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="LockedText" Style="{StaticResource Sub}" Foreground="{DynamicResource AB.Warning}" Margin="0,8,0,0" Visibility="Collapsed"
+                                   Text="{w:T 'Pairing paused for a minute after failed attempts.'}"/>
+                        <StackPanel x:Name="AddPairPanel" Margin="0,16,0,0"/>
+                        <WrapPanel Margin="0,24,0,0">
+                            <Button Style="{StaticResource Button}" Content="{w:T 'Connect to a Mac or PC…'}" Click="OpenHostDiscovery_Click"/>
+                            <Button Style="{StaticResource Button}" Content="{w:T 'Back'}" Click="AddDevice_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Transfers -->
+                <StackPanel x:Name="TransfersPage" Visibility="Collapsed">
+                    <StackPanel x:Name="TransfersPanel"/>
+                </StackPanel>
+
+                <!-- Clipboard: built when first opened -->
+                <ContentControl x:Name="ClipboardPage" Visibility="Collapsed" Focusable="False"/>
+
+                <!-- Settings -->
+                <Grid x:Name="SettingsPage" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                    <TextBlock Style="{StaticResource Heading}" Text="{w:T 'This PC'}"/>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" x:Name="ThemeButton" Style="{StaticResource Small}" Content="{w:T 'Change'}" Click="ChangeTheme_Click" AutomationProperties.Name="{w:T 'Theme'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Theme'}"/><TextBlock Style="{StaticResource Sub}" x:Name="ThemeNow"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" x:Name="LanguageButton" Style="{StaticResource Small}" Content="{w:T 'Change'}" Click="ChangeLanguage_Click" AutomationProperties.Name="{w:T 'Language'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Language'}"/><TextBlock Style="{StaticResource Sub}" x:Name="LanguageNow"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border x:Name="StartupRow" Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="StartupSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="ToggleStartup_Click" AutomationProperties.Name="{w:T 'Start with Windows'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Start with Windows'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'So your phone can always find this PC'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="QrOnlySwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="ToggleQrOnly_Click" AutomationProperties.Name="{w:T 'Pair with QR code only'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Pair with QR code only'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Turns off pairing with a 6-digit code, which is weaker on shared Wi-Fi.'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="DropShelfSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="ToggleDropShelf_Click" AutomationProperties.Name="{w:T 'Drop shelf'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Drop shelf'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'A small target above the tray: drop files on it to send'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="PreviewSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="TogglePreview_Click" AutomationProperties.Name="{w:T 'Preview with Space'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Preview with Space'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Select a file in Explorer and press Space to look inside'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="UpdateSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{w:T 'Tell me about new versions'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Tell me about new versions'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Looks when AirBridge starts. Nothing about you or this PC is sent'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Small}" Content="{w:T 'Open'}" Click="OpenSetup_Click" AutomationProperties.Name="{w:T 'Set up AirBridge'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Set up AirBridge'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Firewall, start with Windows, notifications and pairing, step by step'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Small}" Content="{w:T 'Open'}" Click="OpenGuide_Click" AutomationProperties.Name="{w:T 'Tips and shortcuts'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Tips and shortcuts'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'What AirBridge can do, and the keys for it'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Small}" Content="{w:T 'Open'}" Click="OpenNetworkCheck_Click" AutomationProperties.Name="{w:T 'Can\'t find a device?'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Can\'t find a device?'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Network check'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource Heading}" Text="{w:T 'Phone'}"/>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="NotifsSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="TogglePhoneNotifs_Click" AutomationProperties.Name="{w:T 'Phone notifications'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Phone notifications'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Show them on this PC'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="CallsSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="TogglePhoneCalls_Click" AutomationProperties.Name="{w:T 'Phone calls'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Phone calls'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'See and answer calls here'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border x:Name="RingRow" Style="{StaticResource Row}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" x:Name="RingModeButton" Style="{StaticResource Small}" Content="{w:T 'Change'}" Click="RingMode_Click" ToolTip="{w:T 'Smart: rings when you\'re using this PC (then your phone stays quiet) or your phone is next to it.'}" AutomationProperties.Name="{w:T 'Ring on this PC'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Ring on this PC'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Smart rings where you are, and keeps the phone quiet'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border x:Name="TalkRow" Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="TalkSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="ToggleTalkHere_Click" AutomationProperties.Name="{w:T 'Talk on this PC'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Talk on this PC'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Calls you answer here use this PC\'s mic and speakers (Bluetooth)'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border x:Name="IPhoneRow" Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="IPhoneSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="ToggleIPhone_Click" AutomationProperties.Name="{w:T 'iPhone notifications and calls'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'iPhone notifications and calls'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'Over Bluetooth, also when AirBridge is closed there. Turn on Reach this iPhone in AirBridge on it, then choose Pair and Allow when it asks.'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Height="24"/>
+                    <TextBlock Style="{StaticResource Heading}" Text="{w:T 'Computers'}"/>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" x:Name="CaptureKeysSwitch" Style="{StaticResource AB.Switch}" VerticalAlignment="Center" Margin="16,0,0,0" Click="ToggleCaptureKeys_Click" AutomationProperties.Name="{w:T 'Capture keyboard in full screen'}"/>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Style="{StaticResource Label}" Text="{w:T 'Capture keyboard in full screen'}"/><TextBlock Style="{StaticResource Sub}" Text="{w:T 'The Windows key, Alt+Tab and every shortcut go to the computer you\'re controlling'}"/></StackPanel>
+                        </DockPanel>
+                    </Border>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

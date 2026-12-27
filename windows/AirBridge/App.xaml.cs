@@ -31,6 +31,7 @@ namespace AirBridge
             if (e.Args.Contains("--decode-selftest")) { Environment.Exit(Input.WindowsDecodeSelfTest.Run(e.Args.Contains("--long"))); return; }
             base.OnStartup(e);
             InstallExceptionHandlers();
+            Theme.Start(); // before anything with a window, including the installer's
             UiKit.ScrollByWheelAmount();
             // The one-file download installs itself and starts the installed copy; Installed apps' Uninstall lands here too.
             if (AirBridge.Install.Handle(e.Args)) { Shutdown(); return; }
@@ -69,6 +70,7 @@ namespace AirBridge
             UiSettings.DecideGuide(Peers.Store.All().Count > 0);
             Update.Updater.Start();
             Words.Changed += OnLanguage;
+            TransferHistory.Start(Peers.Transfers);
             try { Phone.PhoneNotifHub.Start(Peers); } catch (Exception ex) { Log.Error("Phone notifications failed to start", ex); }
             try { Phone.IPhoneLink.Start(Peers); } catch (Exception ex) { Log.Error("The iPhone link failed to start", ex); }
             try { Phone.PcNotifSource.Start(Peers); } catch (Exception ex) { Log.Error("This PC's notifications failed to start", ex); }
@@ -85,11 +87,10 @@ namespace AirBridge
             ClipboardMonitor.Start(_hiddenClipboardWindow);
 
             _trayIcon = new TaskbarIcon { ToolTipText = "AirBridge" };
-            _trayIcon.TrayLeftMouseUp += (_, _) => TrayPopupWindow.Toggle();
+            _trayIcon.TrayLeftMouseUp += (_, _) => ShowMainWindow();
             // Right-click: Pause / Resume and Quit. Rebuilt on each open so the first item follows the current state.
             _trayIcon.ContextMenu = BuildTrayMenu();
             _trayIcon.PreviewTrayContextMenuOpen += (_, _) => _trayIcon.ContextMenu = BuildTrayMenu(); // raised before the menu opens
-            _trayIcon.TrayMouseDoubleClick += (_, _) => { TrayPopupWindow.CloseIfOpen(); ShowMainWindow(); };
             try
             {
                 if (Environment.ProcessPath is string exe) _trayIcon.Icon = System.Drawing.Icon.ExtractAssociatedIcon(exe);
@@ -176,7 +177,6 @@ namespace AirBridge
         /// <summary>The language changed: what is open closes, and the window it was changed in comes back in the new one.</summary>
         private static void OnLanguage()
         {
-            TrayPopupWindow.CloseIfOpen();
             foreach (Window w in Current.Windows.OfType<Window>().Where(w => w.IsVisible && w.ShowInTaskbar).ToList()) w.Close();
             ShowMainWindow();
         }
@@ -260,11 +260,10 @@ namespace AirBridge
         }
 
         /// <summary>Pause ends every connection and stops listening, advertising and AirWeb; the app (and its single-instance lock) stays.</summary>
-        private static void TogglePause()
+        internal static void TogglePause()
         {
             var peers = Peers;
             if (peers == null) return;
-            TrayPopupWindow.CloseIfOpen();
             if (peers.IsPaused) { Task.Run(peers.Resume); return; }
             try { AirBridge.AirWeb.AirWebHost.Stop(); } catch { }
             Task.Run(peers.Pause); // closing sessions can take a moment; keep the menu thread free
@@ -272,6 +271,7 @@ namespace AirBridge
 
         protected override void OnExit(ExitEventArgs e)
         {
+            Theme.Stop();
             _quietTrim?.Dispose();
             try { AirBridge.AirWeb.AirWebHost.Stop(); } catch { }
             try { Peers?.Dispose(); } catch (Exception ex) { Log.Error("Network shutdown failed", ex); }
@@ -306,7 +306,7 @@ namespace AirBridge
         private static string? _controlPeer;
 
         /// <summary>
-        /// Sets the one-line control/lease status shown in the tray popup and tray tooltip, e.g.
+        /// Sets the one-line control/lease status shown in the window and the tray tooltip, e.g.
         /// "Controlling Pixel 9 · Esc 3× to return", "Controlled by Shazan's MacBook",
         /// "Being controlled by Shazan's MacBook" (after ctl_busy). Pass null (or empty) to clear.
         /// Thread-safe: callable from any thread (hook, network, timer); never blocks; the UI update is
@@ -330,7 +330,7 @@ namespace AirBridge
         {
             string? text, peer;
             lock (ControlGate) { text = _controlText; peer = _controlPeer; }
-            Peers?.SetControlStatus(text, peer); // raises StateChanged; the tray re-renders on its dispatcher
+            Peers?.SetControlStatus(text, peer); // raises StateChanged; the window re-renders on its dispatcher
             var app = Current as App;
             app?.Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -350,7 +350,7 @@ namespace AirBridge
             app.Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (approval.Ended.IsCancellationRequested) return;
-                // Two places, so it can't be missed: in AirBridge's own panel and window, and as a box of its own on top of everything.
+                // Two places, so it can't be missed: in AirBridge's window, and as a box of its own on top of everything.
                 PairRequests.Add(approval);
                 PairRequestsChanged?.Invoke();
                 approval.Ended.Register(() => app.Dispatcher.BeginInvoke(new Action(() => { PairRequests.Remove(approval); PairRequestsChanged?.Invoke(); })));

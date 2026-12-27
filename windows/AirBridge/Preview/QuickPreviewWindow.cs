@@ -46,10 +46,10 @@ namespace AirBridge.Preview
             ShowActivated = false;
             Topmost = true;
             UseLayoutRounding = true;
-            Background = Res<Brush>("AB.Charcoal");
+            SetResourceReference(BackgroundProperty, "AB.Background");
 
             _name.Style = Res<Style>("AB.Text");
-            _name.FontWeight = FontWeights.SemiBold;
+            _name.FontWeight = FontWeights.Medium;
             _name.TextTrimming = TextTrimming.CharacterEllipsis;
             _name.TextWrapping = TextWrapping.NoWrap;
             _what.Style = Res<Style>("AB.Text.Caption");
@@ -82,9 +82,9 @@ namespace AirBridge.Preview
             DockPanel.SetDock(head, Dock.Top);
             root.Children.Add(head);
             root.Children.Add(_body);
-            Content = new Border { BorderBrush = Res<Brush>("AB.Hairline"), BorderThickness = new Thickness(1), Child = root };
+            Content = new Border { BorderBrush = Res<Brush>("AB.Line"), BorderThickness = new Thickness(1), Child = root };
 
-            UiKit.Dark(this);
+            UiKit.TitleBar(this);
             SourceInitialized += (_, _) =>
             {
                 var h = new WindowInteropHelper(this).Handle;
@@ -195,7 +195,7 @@ namespace AirBridge.Preview
             var size = video ? new Size(Math.Min(room.Width, 960), Math.Min(room.Height, 540)) : new Size(460, 110);
             var m = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, ScrubbingEnabled = true, Stretch = Stretch.Uniform, Source = new Uri(path) };
             var played = new Border { Background = Res<Brush>("AB.Foreground"), CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, Width = 0 };
-            var track = new Grid { Height = 4, VerticalAlignment = VerticalAlignment.Center, Children = { new Border { Background = Res<Brush>("AB.Hairline"), CornerRadius = new CornerRadius(2) }, played } };
+            var track = new Grid { Height = 4, VerticalAlignment = VerticalAlignment.Center, Children = { new Border { Background = Res<Brush>("AB.Line"), CornerRadius = new CornerRadius(2) }, played } };
             var bar = new Border { Height = 24, Background = Brushes.Transparent, Child = track, Cursor = Cursors.Hand };
             var time = new TextBlock { Style = Res<Style>("AB.Text.Caption"), Text = "0:00", Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var glyph = new TextBlock { Style = Res<Style>("AB.Glyph"), Text = "", FontSize = 14, Width = 26, VerticalAlignment = VerticalAlignment.Center };
@@ -376,7 +376,7 @@ namespace AirBridge.Preview
                 return (Thumbnail(path, 256), Kind(path), size, File.GetLastWriteTime(path));
             });
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(26, 0, 0, 0), MaxWidth = 270 };
-            words.Children.Add(new TextBlock { Style = Res<Style>("AB.Text"), FontSize = 17, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Text = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path });
+            words.Children.Add(new TextBlock { Style = Res<Style>("AB.Text"), FontSize = 17, FontWeight = FontWeights.Medium, TextWrapping = TextWrapping.Wrap, Text = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path });
             foreach (var line in new[] { kind, what, Words.T("Changed {0}", $"{changed:d MMM yyyy, HH:mm}") })
                 if (line.Length > 0) words.Children.Add(new TextBlock { Style = Res<Style>("AB.Text.Caption"), Text = line, Margin = new Thickness(0, 6, 0, 0) });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };

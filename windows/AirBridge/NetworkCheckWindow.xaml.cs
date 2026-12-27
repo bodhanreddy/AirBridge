@@ -17,14 +17,12 @@ namespace AirBridge
         public NetworkCheckWindow()
         {
             InitializeComponent();
-            UiKit.Dark(this);
+            UiKit.TitleBar(this);
             UiKit.Standard(this);
-            UiKit.Glass(this);
             Loaded += async (_, _) => await RefreshAsync();
             Closed += (_, _) => { _scan?.Cancel(); UiKit.TrimMemory(force: true); };
         }
 
-        private Brush Res(string key) => (Brush)FindResource(key);
         private Style St(string key) => (Style)FindResource(key);
 
         private void Line(bool? ok, string title, string detail)
@@ -37,10 +35,9 @@ namespace AirBridge
             row.Children.Add(new TextBlock
             {
                 Style = St("AB.Glyph"), Text = glyph, FontSize = 13, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0),
-                Foreground = ok == true ? Res("AB.Success") : ok == false ? Res("AB.Warning") : Res("AB.MutedForeground"),
-            });
+            }.Paint(TextBlock.ForegroundProperty, ok == true ? "AB.Foreground" : ok == false ? "AB.Warning" : "AB.MutedForeground"));
             var text = new StackPanel();
-            text.Children.Add(new TextBlock { Text = title, Style = St("AB.Text"), FontWeight = FontWeights.SemiBold });
+            text.Children.Add(new TextBlock { Text = title, Style = St("AB.Text"), FontWeight = FontWeights.Medium });
             text.Children.Add(new TextBlock { Text = detail, Style = St("AB.Text.Caption") });
             Grid.SetColumn(text, 1);
             row.Children.Add(text);

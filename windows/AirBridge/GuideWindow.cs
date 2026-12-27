@@ -93,7 +93,7 @@ namespace AirBridge
             MinHeight = 380;
             FontFamily = Res<FontFamily>("AB.Font");
             Foreground = Res<Brush>("AB.Foreground");
-            UiKit.Dark(this);
+            UiKit.TitleBar(this);
             UiKit.Standard(this);
 
             var root = new Grid();
@@ -114,14 +114,14 @@ namespace AirBridge
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
                 row.Children.Add(new TextBlock { Style = Res<Style>("AB.Glyph"), Text = t.Glyph, FontSize = 15, Width = 28, VerticalAlignment = VerticalAlignment.Center });
-                row.Children.Add(new TextBlock { Style = Res<Style>("AB.Text"), Text = t.Title, FontSize = 13, TextWrapping = TextWrapping.NoWrap, FontWeight = t == topic ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center });
-                var b = new Button { Style = Res<Style>("AB.Button.MenuRow"), Content = row, Margin = new Thickness(0, 0, 0, 2), Background = t == topic ? Res<Brush>("AB.Secondary") : Brushes.Transparent };
+                row.Children.Add(new TextBlock { Style = Res<Style>("AB.Text"), Text = t.Title, FontSize = 13, TextWrapping = TextWrapping.NoWrap, FontWeight = t == topic ? FontWeights.Medium : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center });
+                var b = new Button { Style = Res<Style>("AB.Button.MenuRow"), Content = row, Margin = new Thickness(0, 0, 0, 2), Background = t == topic ? Res<Brush>("AB.Line") : Brushes.Transparent };
                 System.Windows.Automation.AutomationProperties.SetName(b, t.Title);
                 b.Click += (_, _) => Show(t);
                 _list.Children.Add(b);
             }
             var page = new StackPanel { Margin = new Thickness(26, 22, 34, 26), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
-            page.Children.Add(new TextBlock { Text = topic.Title, FontFamily = Res<FontFamily>("AB.DisplayFont"), FontSize = 24, FontWeight = FontWeights.SemiBold });
+            page.Children.Add(new TextBlock { Text = topic.Title, FontFamily = Res<FontFamily>("AB.DisplayFont"), FontSize = 24, FontWeight = FontWeights.Medium });
             page.Children.Add(new TextBlock { Text = topic.Intro, FontSize = 13.5, Foreground = Res<Brush>("AB.MutedForeground"), TextWrapping = TextWrapping.Wrap, LineHeight = 20, Margin = new Thickness(0, 6, 0, 12) });
             bool both = topic.Tips.Any(t => t.Mac != null);
             if (both) page.Children.Add(Keyboards(topic));
@@ -132,11 +132,11 @@ namespace AirBridge
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                words.Children.Add(new TextBlock { Text = tip.What, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+                words.Children.Add(new TextBlock { Text = tip.What, FontSize = 13.5, FontWeight = FontWeights.Medium, TextWrapping = TextWrapping.Wrap });
                 if (tip.More != null) words.Children.Add(new TextBlock { Text = tip.More, FontSize = 12.5, Foreground = Res<Brush>("AB.MutedForeground"), TextWrapping = TextWrapping.Wrap, LineHeight = 18, Margin = new Thickness(0, 2, 0, 0) });
                 row.Children.Add(words);
                 if (tip.Keys != null) { var k = Keys(tip.Keys); Grid.SetColumn(k, 1); row.Children.Add(k); }
-                page.Children.Add(new Border { BorderBrush = Res<Brush>("AB.Hairline"), BorderThickness = new Thickness(0, 1, 0, 0), Child = row });
+                page.Children.Add(new Border { BorderBrush = Res<Brush>("AB.Line"), BorderThickness = new Thickness(0, 1, 0, 0), Child = row });
             }
             _page.Content = page;
             _page.ScrollToTop();
@@ -154,7 +154,7 @@ namespace AirBridge
                 b.Checked += (_, _) => { if (_mac != mac) { _mac = mac; Show(topic); } };
                 row.Children.Add(b);
             }
-            return new Border { Background = Res<Brush>("AB.Fill"), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Margin = new Thickness(0, 0, 0, 10), Width = 320, HorizontalAlignment = HorizontalAlignment.Left, Child = row };
+            return new Border { Background = Res<Brush>("AB.Surface"), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Margin = new Thickness(0, 0, 0, 10), Width = 320, HorizontalAlignment = HorizontalAlignment.Left, Child = row };
         }
 
         /// <summary>The first time another computer's pointer comes to this PC: what it can do here. Once.</summary>
@@ -176,7 +176,7 @@ namespace AirBridge
                 foreach (var k in ways[i].Split(' '))
                     row.Children.Add(new Border
                     {
-                        Background = Res<Brush>("AB.Muted"), BorderBrush = Res<Brush>("AB.Border"), BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(5),
+                        Background = Res<Brush>("AB.Surface"), BorderBrush = Res<Brush>("AB.Line"), BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(5),
                         MinWidth = 26, Padding = new Thickness(7, 2, 7, 3), Margin = new Thickness(2, 0, 2, 0),
                         Child = new TextBlock { Text = k == "right⌘" ? "right ⌘" : k, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center },
                     });

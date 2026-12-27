@@ -25,9 +25,9 @@ namespace AirBridge
         public HostDiscoveryWindow()
         {
             InitializeComponent();
-            UiKit.Dark(this);
+            Theme.Follow(this, OnStateChanged);
+            UiKit.TitleBar(this);
             UiKit.Standard(this, 760, 460);
-            UiKit.Glass(this);
             Loaded += (_, _) =>
             {
                 App.Peers?.Discovery.Boost();
@@ -102,7 +102,7 @@ namespace AirBridge
                 var btn = new Button
                 {
                     Style = (Style)FindResource("AB.Button.Ghost"),
-                    Background = Res("AB.Card"), Height = 60, Margin = new Thickness(0, 0, 0, 8),
+                    Background = Res("AB.Background"), Height = 60, Margin = new Thickness(0, 0, 0, 8),
                     BorderBrush = connected ? Res("AB.Accent") : Brushes.Transparent, BorderThickness = new Thickness(connected ? 1 : 0),
                     IsEnabled = !_pairing,
                 };
@@ -112,12 +112,12 @@ namespace AirBridge
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var tile = new Border
                 {
-                    Width = 36, Height = 36, CornerRadius = new CornerRadius(8), Background = Res("AB.Muted"),
+                    Width = 36, Height = 36, CornerRadius = new CornerRadius(8), Background = Res("AB.Surface"),
                     Child = new TextBlock { Style = (Style)FindResource("AB.Glyph"), Text = (string)FindResource(PeerGlyphKey(host.Plat)) },
                 };
                 grid.Children.Add(tile);
                 var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
-                text.Children.Add(new TextBlock { Text = host.Name, Style = (Style)FindResource("AB.Text"), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis });
+                text.Children.Add(new TextBlock { Text = host.Name, Style = (Style)FindResource("AB.Text"), FontWeight = FontWeights.Medium, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis });
                 text.Children.Add(new TextBlock { Text = $"{status} · {addr}", Style = (Style)FindResource("AB.Text.Caption"), Foreground = connected ? Res("AB.Accent") : Res("AB.MutedForeground"), TextWrapping = TextWrapping.NoWrap });
                 Grid.SetColumn(text, 1);
                 grid.Children.Add(text);

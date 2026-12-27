@@ -31,9 +31,9 @@ namespace AirBridge
         public SendWindow(string[] paths)
         {
             InitializeComponent();
-            UiKit.Dark(this);
+            Theme.Follow(this, OnStateChanged);
+            UiKit.TitleBar(this);
             UiKit.Standard(this, 640, 440);
-            UiKit.Glass(this);
             _files = paths.Where(File.Exists).ToArray();
             int folders = paths.Count(Directory.Exists);
             TitleText.Text = _files.Length == 1 ? Words.T("Send {0}", Path.GetFileName(_files[0])) : Words.T("Send {0} files", _files.Length);
@@ -94,7 +94,7 @@ namespace AirBridge
             {
                 var btn = new Button
                 {
-                    Style = (Style)FindResource("AB.Button.Ghost"), Background = Res("AB.Card"),
+                    Style = (Style)FindResource("AB.Button.Ghost"), Background = Res("AB.Background"),
                     Height = 56, Margin = new Thickness(0, 0, 0, 8), Tag = p, IsEnabled = _files.Length > 0,
                 };
                 var grid = new Grid();
@@ -103,12 +103,12 @@ namespace AirBridge
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 grid.Children.Add(new Border
                 {
-                    Width = 36, Height = 36, CornerRadius = new CornerRadius(8), Background = Res("AB.Muted"),
+                    Width = 36, Height = 36, CornerRadius = new CornerRadius(8), Background = Res("AB.Surface"),
                     Child = new TextBlock { Style = (Style)FindResource("AB.Glyph"), Text = (string)FindResource(HostDiscoveryWindow.PeerGlyphKey(p.Platform)) },
                 });
                 var name = new TextBlock
                 {
-                    Text = p.Name, Style = (Style)FindResource("AB.Text"), FontSize = 14, FontWeight = FontWeights.SemiBold,
+                    Text = p.Name, Style = (Style)FindResource("AB.Text"), FontSize = 14, FontWeight = FontWeights.Medium,
                     VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 8, 0),
                     TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis,
                 };
@@ -186,7 +186,7 @@ namespace AirBridge
             var tasks = new List<Task<(PeerInfo Peer, TransferResult Result)>>();
             foreach (var p in selected)
             {
-                var label = new TextBlock { Text = p.Name, Style = (Style)FindResource("AB.Text"), FontWeight = FontWeights.SemiBold };
+                var label = new TextBlock { Text = p.Name, Style = (Style)FindResource("AB.Text"), FontWeight = FontWeights.Medium };
                 var bar = new ProgressBar { Style = (Style)FindResource("AB.Progress"), Margin = new Thickness(0, 6, 0, 4) };
                 bool viaLink = fast && p.Caps.Contains(LinkWire.CapJoin);
                 var state = new TextBlock { Text = viaLink ? Words.T("Starting fast link…") : Words.T("Waiting for the device to accept…"), Style = (Style)FindResource("AB.Text.Caption") };
@@ -205,7 +205,7 @@ namespace AirBridge
                     {
                         if (state.Text.EndsWith('%')) return; // progress already reported
                         state.Text = fail == null ? Words.T("Fast link ready · waiting for the device to accept…")
-                                                  : Words.T("{0} Sending over the current connection…", TrayPopupControl.LinkFailText(fail));
+                                                  : Words.T("{0} Sending over the current connection…", HomeView.LinkFailText(fail));
                     }));
                     try
                     {

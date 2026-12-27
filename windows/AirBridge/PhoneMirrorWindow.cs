@@ -154,12 +154,12 @@ namespace AirBridge
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             // Bar: drag to move.
-            _bar.Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x2A, 0x2A, 0x2C));
+            _bar.SetResourceReference(Border.BackgroundProperty, "AB.Surface");
             _bar.CornerRadius = new CornerRadius(15);
             _bar.Height = 30;
             _bar.MaxWidth = 360;
-            _bar.BorderBrush = new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF));
-            _bar.BorderThickness = new Thickness(0.5);
+            _bar.SetResourceReference(Border.BorderBrushProperty, "AB.Line");
+            _bar.BorderThickness = new Thickness(1);
             _bar.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
             var bg = new Grid();
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -170,8 +170,9 @@ namespace AirBridge
             left.Children.Add(BarButton("", Words.T("Minimise"), () => WindowState = WindowState.Minimized));
             _maxButton = BarButton("\uE740", Words.T("Maximise"), ToggleMaximize);
             left.Children.Add(_maxButton);
-            var name = new TextBlock { Text = _peer.Name, Foreground = new SolidColorBrush(Color.FromRgb(0xB0, 0xB0, 0xB5)), FontSize = 12, FontWeight = FontWeights.Medium,
+            var name = new TextBlock { Text = _peer.Name, FontSize = 12, FontWeight = FontWeights.Medium,
                 VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            name.SetResourceReference(TextBlock.ForegroundProperty, "AB.MutedForeground");
             Grid.SetColumn(name, 1);
             var right = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 6, 0) };
             if (PhoneMirrorHub.IsComputer(_peer))
@@ -194,7 +195,7 @@ namespace AirBridge
             _phone.SnapsToDevicePixels = true;
             RenderOptions.SetBitmapScalingMode(_image, BitmapScalingMode.HighQuality);
             _picture.Children.Add(_image);
-            _title.Foreground = Brushes.White; _title.FontSize = 14; _title.FontWeight = FontWeights.SemiBold; _title.TextAlignment = TextAlignment.Center; _title.TextWrapping = TextWrapping.Wrap;
+            _title.Foreground = Brushes.White; _title.FontSize = 14; _title.FontWeight = FontWeights.Medium; _title.TextAlignment = TextAlignment.Center; _title.TextWrapping = TextWrapping.Wrap;
             _sub.Foreground = new SolidColorBrush(Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF)); _sub.FontSize = 12; _sub.TextAlignment = TextAlignment.Center; _sub.TextWrapping = TextWrapping.Wrap; _sub.Margin = new Thickness(0, 4, 0, 0);
             _retry.Margin = new Thickness(0, 14, 0, 0);
             _retry.Padding = new Thickness(16, 6, 16, 6);
@@ -264,7 +265,7 @@ namespace AirBridge
         {
             var b = new Button
             {
-                Content = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0xB0, 0xB0, 0xB5)) },
+                Content = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 11 }.Paint(TextBlock.ForegroundProperty, "AB.MutedForeground"),
                 Width = 26, Height = 26, Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = label, Focusable = false,
             };
             AutomationProperties_SetName(b, label);

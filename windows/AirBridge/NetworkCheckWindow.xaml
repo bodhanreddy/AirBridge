@@ -3,7 +3,7 @@
         xmlns:w="clr-namespace:AirBridge"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{w:T 'Can\'t find a device?'}" MinWidth="640" MinHeight="380"
-        Background="{StaticResource AB.Background}" WindowStartupLocation="CenterScreen">
+        Background="{DynamicResource AB.Background}" WindowStartupLocation="CenterScreen">
     <ScrollViewer Style="{StaticResource AB.ScrollViewer}">
         <StackPanel Margin="24,18,24,20">
             <TextBlock Style="{StaticResource AB.Text.Title}" Text="{w:T 'Can\'t find a device?'}"/>
@@ -14,7 +14,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel>
             <!-- the checks -->
-            <Border Background="{StaticResource AB.Fill}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
+            <Border Background="{DynamicResource AB.Surface}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
                 <StackPanel x:Name="Checks"/>
             </Border>
 
@@ -24,9 +24,9 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
             <!-- firewall fix -->
-            <Border x:Name="FirewallCard" Visibility="Collapsed" Background="{StaticResource AB.Fill}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
+            <Border x:Name="FirewallCard" Visibility="Collapsed" Background="{DynamicResource AB.Surface}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource AB.Text}" FontWeight="SemiBold" Text="{w:T 'Let AirBridge through Windows Firewall'}"/>
+                    <TextBlock Style="{StaticResource AB.Text}" FontWeight="Medium" Text="{w:T 'Let AirBridge through Windows Firewall'}"/>
                     <TextBlock Style="{StaticResource AB.Text.Caption}" Margin="0,4,0,10"
                                Text="{w:T 'Windows blocks other devices from reaching this PC until it is allowed. This adds two rules (AirBridge\'s ports and mDNS) and asks Windows for permission once.'}"/>
                     <Button x:Name="FixButton" Content="{w:T 'Allow in Firewall'}" Style="{StaticResource AB.Button.Primary}" Click="Fix_Click"/>
@@ -35,9 +35,9 @@
             </Border>
 
             <!-- scan -->
-            <Border Background="{StaticResource AB.Fill}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
+            <Border Background="{DynamicResource AB.Surface}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource AB.Text}" FontWeight="SemiBold" Text="{w:T 'Look for devices another way'}"/>
+                    <TextBlock Style="{StaticResource AB.Text}" FontWeight="Medium" Text="{w:T 'Look for devices another way'}"/>
                     <TextBlock Style="{StaticResource AB.Text.Caption}" Margin="0,4,0,10"
                                Text="{w:T 'Tries every address on this network directly, which works even when the network blocks the usual announcements. Takes a few seconds.'}"/>
                     <Button x:Name="ScanButton" Content="{w:T 'Scan this network'}" Style="{StaticResource AB.Button.Secondary}" Click="Scan_Click"/>

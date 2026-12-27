@@ -47,8 +47,6 @@ namespace AirBridge
             Title = Words.T("Set Up AirBridge");
             UiKit.Standard(this);
             ResizeMode = ResizeMode.NoResize;
-            Foreground = Res("AB.Foreground");
-            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
             _steps = BuildSteps();
 
             var root = new Grid { Margin = new Thickness(64, 30, 64, 26) };
@@ -60,7 +58,7 @@ namespace AirBridge
             root.Children.Add(_footer);
             Content = root;
 
-            UiKit.Dark(this); // before the window exists: later is too late for the dark title bar
+            UiKit.TitleBar(this); // before the window exists: later is too late for the dark title bar
             Loaded += (_, _) => _ = ShowPage();
             _refresh.Tick += async (_, _) =>
             {
@@ -70,6 +68,7 @@ namespace AirBridge
             };
             _refresh.Start();
             Closed += (_, _) => _refresh.Stop();
+            Theme.Follow(this, () => _ = ShowPage());
         }
 
         /// <summary>Shown once, on the first launch of this install.</summary>
@@ -172,7 +171,7 @@ namespace AirBridge
 
         private UIElement Tile(string glyph, double size) => new Border
         {
-            Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.26), Background = Res("AB.Fill"), BorderBrush = Res("AB.Hairline"), BorderThickness = new Thickness(1),
+            Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.26), Background = Res("AB.Surface"), BorderBrush = Res("AB.Line"), BorderThickness = new Thickness(1),
             Child = new TextBlock { Text = glyph, FontFamily = Glyphs, FontSize = size * 0.42, Foreground = Res("AB.Foreground"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
 
@@ -181,7 +180,7 @@ namespace AirBridge
             var (glyph, title, text) = Slides[i];
             var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
             p.Children.Add(Tile(glyph, 96));
-            p.Children.Add(new TextBlock { Text = title, FontFamily = Display, FontSize = 30, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 26, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(new TextBlock { Text = title, FontFamily = Display, FontSize = 30, FontWeight = FontWeights.Medium, Margin = new Thickness(0, 26, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
             p.Children.Add(new TextBlock { Text = text, FontSize = 15, LineHeight = 23, Foreground = Res("AB.MutedForeground"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 460, Margin = new Thickness(0, 10, 0, 0) });
             return p;
         }
@@ -197,8 +196,8 @@ namespace AirBridge
             DockPanel.SetDock(tile, Dock.Left);
             head.Children.Add(tile);
             var titles = new StackPanel { Margin = new Thickness(18, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-            titles.Children.Add(new TextBlock { Text = Words.T("STEP {0} OF {1}", n, _steps.Count), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Res("AB.MutedForeground") });
-            titles.Children.Add(new TextBlock { Text = s.Title, FontFamily = Display, FontSize = 26, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            titles.Children.Add(new TextBlock { Text = Words.T("STEP {0} OF {1}", n, _steps.Count), FontSize = 11, FontWeight = FontWeights.Medium, Foreground = Res("AB.MutedForeground") });
+            titles.Children.Add(new TextBlock { Text = s.Title, FontFamily = Display, FontSize = 26, FontWeight = FontWeights.Medium, TextTrimming = TextTrimming.CharacterEllipsis });
             head.Children.Add(titles);
             p.Children.Add(head);
 
@@ -217,7 +216,7 @@ namespace AirBridge
                 }
             }
             else body.Children.Add(new TextBlock { Text = (Words.T("Without it:") + " ") + s.Without, FontSize = 13.5, Foreground = Res("AB.MutedForeground"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
-            p.Children.Add(new Border { Background = Res("AB.Fill"), BorderBrush = Res("AB.Hairline"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(20, 18, 20, 20), Margin = new Thickness(0, 24, 0, 0), Child = body });
+            p.Children.Add(new Border { Background = Res("AB.Surface"), BorderBrush = Res("AB.Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(20, 18, 20, 20), Margin = new Thickness(0, 24, 0, 0), Child = body });
 
             if (state != StepState.Done && s.Action.Length > 0)
             {
@@ -235,9 +234,9 @@ namespace AirBridge
         {
             var p = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var phones = App.Peers?.Peers().Where(x => x.Platform == "android").ToList() ?? new();
-            p.Children.Add(new TextBlock { Text = "LAST STEP", FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Res("AB.MutedForeground"), HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(new TextBlock { Text = "LAST STEP", FontSize = 10.5, FontWeight = FontWeights.Medium, Foreground = Res("AB.MutedForeground"), HorizontalAlignment = HorizontalAlignment.Center });
             p.Children.Add(new TextBlock { Text = phones.Count == 0 ? Words.T("Pair your phone") : (Words.T("Paired with") + " ") + string.Join(", ", phones.Select(x => x.Name)),
-                FontFamily = Display, FontSize = 26, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
+                FontFamily = Display, FontSize = 26, FontWeight = FontWeights.Medium, Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
             if (phones.Count == 0)
             {
                 if (App.Peers?.PairingUri is string uri)
@@ -300,7 +299,7 @@ namespace AirBridge
             // Where you are: one dot a page.
             var dots = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             for (int i = 0; i < total; i++)
-                dots.Children.Add(new Border { Width = i == _index ? 18 : 6, Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(3, 0, 3, 0), Background = i == _index ? Res("AB.Foreground") : Res("AB.Border") });
+                dots.Children.Add(new Border { Width = i == _index ? 18 : 6, Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(3, 0, 3, 0), Background = i == _index ? Res("AB.Foreground") : Res("AB.Line") });
             Grid.SetColumnSpan(dots, 3);
             grid.Children.Insert(0, dots);
             return grid;
@@ -310,9 +309,9 @@ namespace AirBridge
         {
             var (text, bg, fg) = s switch
             {
-                StepState.Done => ("✓ Done", Brushes.White, Res("AB.Background")),
-                StepState.Todo => (Words.T("Not yet"), Res("AB.Muted"), Res("AB.MutedForeground")),
-                _ => ("Optional", Res("AB.Muted"), Res("AB.MutedForeground")),
+                StepState.Done => ("✓ Done", Res("AB.Foreground"), Res("AB.Background")),
+                StepState.Todo => (Words.T("Not yet"), Res("AB.Surface"), Res("AB.MutedForeground")),
+                _ => ("Optional", Res("AB.Surface"), Res("AB.MutedForeground")),
             };
             return new Border { Background = bg, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock { Text = text, FontSize = 12, FontWeight = FontWeights.Medium, Foreground = fg } };

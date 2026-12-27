@@ -322,8 +322,8 @@ namespace AirBridge.Drop
             private const double RingSize = 36, RingWidth = 3;
             private readonly Shapes.Path _arc = DropUi.ArcPath(RingWidth, DropUi.Ring);
             private readonly TextBlock _glyph = DropUi.Glyph(DropUi.GUp, 13);
-            private readonly TextBlock _count = DropUi.Text("", 13, null, FontWeights.SemiBold);
-            private readonly TextBlock _title = DropUi.Text("", 13.5, null, FontWeights.SemiBold);
+            private readonly TextBlock _count = DropUi.Text("", 13, null, FontWeights.Medium);
+            private readonly TextBlock _title = DropUi.Text("", 13.5, null, FontWeights.Medium);
             private readonly TextBlock _peer = DropUi.Text("", 12, DropUi.Muted);
             private readonly TextBlock _detail = DropUi.Text("", 12, DropUi.Muted);
             private readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 7, 0, 0) };

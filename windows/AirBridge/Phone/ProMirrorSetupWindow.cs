@@ -19,7 +19,7 @@ namespace AirBridge.Phone
         private readonly string _peer, _name;
         private readonly string? _ip;
         private readonly TextBlock _step = new() { FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
-        private readonly TextBlock _error = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x9F)) };
+        private readonly TextBlock _error = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
         private readonly TextBox _code = new() { FontSize = 18, Width = 150, MaxLength = 7, Padding = new Thickness(6, 3, 6, 3) };
         private readonly Button _pair = new() { Content = Words.T("Pair"), Padding = new Thickness(16, 5, 16, 5), Margin = new Thickness(8, 0, 0, 0), IsDefault = true };
         private readonly Button _download = new() { Content = Words.T("Download platform-tools"), Padding = new Thickness(14, 5, 14, 5), Margin = new Thickness(0, 0, 0, 10) };
@@ -41,16 +41,15 @@ namespace AirBridge.Phone
             _peer = peer; _name = name; _ip = ip;
             Title = Words.T("Set Up Pro Mirroring");
             Width = 640; SizeToContent = SizeToContent.Height; MaxHeight = SystemParameters.WorkArea.Height - 24;
-            UiKit.Dark(this);
+            UiKit.TitleBar(this);
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ResizeMode = ResizeMode.NoResize;
-            Background = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1E));
-            Foreground = Brushes.White;
-            var muted = new SolidColorBrush(Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
+            UiKit.Surface(this);
+            _error.SetResourceReference(TextBlock.ForegroundProperty, "AB.Destructive");
             var root = new StackPanel { Margin = new Thickness(24) };
-            root.Children.Add(new TextBlock { Text = (Words.T("Pro mirroring for") + " ") + name, FontSize = 20, FontWeight = FontWeights.SemiBold });
-            root.Children.Add(new TextBlock { Foreground = muted, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 16),
-                Text = Words.T("Shows and controls the phone through its own Wireless debugging: no prompt each time and nothing shown on the phone. Set it up once.") });
+            root.Children.Add(new TextBlock { Text = (Words.T("Pro mirroring for") + " ") + name, FontSize = 20, FontWeight = FontWeights.Medium });
+            root.Children.Add(new TextBlock { FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 16),
+                Text = Words.T("Shows and controls the phone through its own Wireless debugging: no prompt each time and nothing shown on the phone. Set it up once.") }.Paint(TextBlock.ForegroundProperty, "AB.MutedForeground"));
             root.Children.Add(_step);
             root.Children.Add(_error);
             _codeRow.Children.Add(_code);
