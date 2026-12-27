@@ -23,7 +23,7 @@ namespace AirBridge
 
         private string? _qrData;
         private int _refreshQueued, _transfersQueued;
-        private bool _addOpen, _addTouched, _attached;
+        private bool _addOpen, _addTouched, _attached, _deskJustChecked;
         private PairedPeerView? _device; // the one drawn beside this PC
 
         public HomeView()
@@ -354,8 +354,7 @@ namespace AirBridge
 
         private void ShowActions(PeerService peers, bool any)
         {
-            SendButton.Visibility = MoreButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
-            SendButton.IsEnabled = peers.Peers().Count > 0;
+            MoreButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
 
             var here = Ready(_device?.Id);
             bool computer = here != null && PhoneMirrorHub.IsComputer(here) && PhoneMirrorHub.CanShowScreen(here);
@@ -415,9 +414,7 @@ namespace AirBridge
 
         private void ShowAdd(PeerService peers, bool online)
         {
-            AddPairPanel.Children.Clear();
             if (!_addOpen) { QrCodeImage.Source = null; _qrData = null; return; } // not kept in memory while closed
-            foreach (var a in App.PairRequests) AddPairPanel.Children.Add(BuildPairCard(a));
             string? uri = peers.PairingUri;
             if (uri == null)
             {
@@ -486,6 +483,11 @@ namespace AirBridge
         private void Tab_Checked(object sender, RoutedEventArgs e)
         {
             if (SettingsPage == null) return; // still being built
+            if (sender == TabDesk)
+            {
+                _deskJustChecked = true; // its Click follows at once
+                Dispatcher.BeginInvoke(new Action(() => _deskJustChecked = false));
+            }
             _lastTab = sender == TabTransfers ? 1 : sender == TabClipboard ? 2 : sender == TabSettings ? 3 : 0;
             ShowPages();
             RefreshTransfers();
@@ -495,7 +497,7 @@ namespace AirBridge
         /// <summary>The Desk tab, pressed while Add device shows, goes back to the desk.</summary>
         private void DeskTab_Click(object sender, RoutedEventArgs e)
         {
-            if (!_addOpen) return;
+            if (!_addOpen || _deskJustChecked) return;
             _addTouched = true;
             _addOpen = false;
             Refresh();

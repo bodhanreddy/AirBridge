@@ -115,11 +115,13 @@
         </Border>
 
         <ScrollViewer x:Name="Scroll" Style="{StaticResource AB.ScrollViewer}">
-            <Grid Margin="32,24">
+            <StackPanel Margin="32,24">
+                <!-- needs attention: above every tab -->
+                <ContentControl x:Name="UpdatePanel" Focusable="False"/>
+                <StackPanel x:Name="BannerPanel"/>
+
                 <!-- Desk -->
                 <StackPanel x:Name="DeskPage">
-                    <ContentControl x:Name="UpdatePanel" Focusable="False"/>
-                    <StackPanel x:Name="BannerPanel"/>
 
                     <Border Background="{DynamicResource AB.Surface}" CornerRadius="12" Height="416">
                         <Grid>
@@ -204,7 +206,6 @@
                         <TextBlock x:Name="AddressText" Style="{StaticResource Sub}" FontFamily="{StaticResource AB.MonoFont}" Margin="0,8,0,0"/>
                         <TextBlock x:Name="LockedText" Style="{StaticResource Sub}" Foreground="{DynamicResource AB.Warning}" Margin="0,8,0,0" Visibility="Collapsed"
                                    Text="{w:T 'Pairing paused for a minute after failed attempts.'}"/>
-                        <StackPanel x:Name="AddPairPanel" Margin="0,16,0,0"/>
                         <WrapPanel Margin="0,24,0,0">
                             <Button Style="{StaticResource Button}" Content="{w:T 'Connect to a Mac or PC…'}" Click="OpenHostDiscovery_Click"/>
                             <Button Style="{StaticResource Button}" Content="{w:T 'Back'}" Click="AddDevice_Click"/>
@@ -328,7 +329,7 @@
                     </Border>
                     </StackPanel>
                 </Grid>
-            </Grid>
+            </StackPanel>
         </ScrollViewer>
     </DockPanel>
 </UserControl>

@@ -191,7 +191,7 @@ namespace AirBridge
                     var mon = new Border
                     {
                         Width = Math.Max(4, b.Width * scale - 2), Height = Math.Max(4, b.Height * scale - 2),
-                        Background = Res(m.Primary ? "Secondary" : Words.T("Muted")),
+                        Background = Res(m.Primary ? "AB.Line" : "AB.Surface"),
                         BorderBrush = Res("AB.Line"), BorderThickness = new Thickness(1),
                         CornerRadius = new CornerRadius(6),
                         Child = new TextBlock

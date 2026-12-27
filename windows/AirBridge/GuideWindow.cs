@@ -92,7 +92,7 @@ namespace AirBridge
             MinWidth = 640;
             MinHeight = 380;
             FontFamily = Res<FontFamily>("AB.Font");
-            Foreground = Res<Brush>("AB.Foreground");
+            SetResourceReference(ForegroundProperty, "AB.Foreground");
             UiKit.TitleBar(this);
             UiKit.Standard(this);
 
@@ -104,11 +104,15 @@ namespace AirBridge
             Grid.SetColumn(_page, 1);
             root.Children.Add(_page);
             Content = root;
+            Theme.Follow(this, () => Show(_shown));
             Show(Topics[0]);
         }
 
+        private Topic _shown = Topics[0];
+
         private void Show(Topic topic)
         {
+            _shown = topic;
             _list.Children.Clear();
             foreach (var t in Topics)
             {

@@ -169,9 +169,11 @@ namespace AirBridge.Phone
             var card = new Border
             {
                 Width = 380, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(14),
-                Background = Ui.Res("AB.Background", Brushes.DimGray), BorderBrush = Ui.Res("AB.Line", Brushes.Gray), BorderThickness = new Thickness(1),
+                BorderThickness = new Thickness(1),
                 Child = stack,
             };
+            card.SetResourceReference(Border.BackgroundProperty, "AB.Background");
+            card.SetResourceReference(Border.BorderBrushProperty, "AB.Line");
             var root = new Grid { Margin = new Thickness(12) };
             root.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, Opacity = 0.35, ShadowDepth = 6, Direction = 270 };
             root.Children.Add(card);
