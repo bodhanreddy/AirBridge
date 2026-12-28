@@ -1,5 +1,7 @@
 package com.shazan.airbridge.ui.settings
 
+import com.shazan.airbridge.ui.theme.RowButton
+import com.shazan.airbridge.ui.theme.LocalRowPadding
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -59,7 +61,7 @@ fun RemoteControlServiceRows() {
         subtitle = stringResource(R.string.a11y_core_sub, stringResource(R.string.svc_core_name)),
         trailing = {
             if (coreOn) StatusChip(stringResource(R.string.tp_on_cap), ChipTone.SUCCESS)
-            else TextButton(onClick = a11y, modifier = Modifier.height(Dimens.touch)) { Text(stringResource(R.string.turn_on)) }
+            else RowButton(stringResource(R.string.turn_on), onClick = a11y)
         },
     )
     RowDivider()
@@ -69,7 +71,7 @@ fun RemoteControlServiceRows() {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .toggleable(value = textOn, role = Role.Switch, onValueChange = { a11y() })
-            .padding(start = Dimens.md * 2, end = Dimens.md, top = Dimens.sm, bottom = Dimens.sm),
+            .padding(start = LocalRowPadding.current + Dimens.md, end = LocalRowPadding.current, top = Dimens.sm, bottom = Dimens.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -96,7 +98,7 @@ internal fun KeepAliveHint() {
     val m = (Build.MANUFACTURER ?: "").lowercase()
     val vivo = m.contains("vivo") || m.contains("iqoo")
     val text = stringResource(if (vivo) R.string.a11y_keepalive_vivo else R.string.a11y_keepalive)
-    Column(Modifier.padding(horizontal = Dimens.md, vertical = Dimens.sm)) {
+    Column(Modifier.padding(horizontal = LocalRowPadding.current, vertical = Dimens.sm)) {
         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(
             onClick = { openSafely(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))) },

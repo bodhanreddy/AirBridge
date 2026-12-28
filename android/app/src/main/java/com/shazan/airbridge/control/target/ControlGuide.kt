@@ -61,12 +61,12 @@ object ControlGuide {
         )),
     )
 
-    private const val PAGE = 0xFF111113.toInt()
-    private const val CARD = 0xFF1B1B1F.toInt()
-    private const val KEY = 0xFF2E2E34.toInt()
-    private const val KEY_EDGE = 0xFF4A4A52.toInt()
-    private const val TEXT = 0xFFF4F4F6.toInt()
-    private const val MUTED = 0xFFA1A1AA.toInt()
+    private const val PAGE = 0xFF141414.toInt()
+    private const val CARD = 0xFF1E1E1E.toInt()
+    private const val KEY = 0xFF303030.toInt()
+    private const val KEY_EDGE = 0xFF4A4A4A.toInt()
+    private const val TEXT = 0xFFEDEDED.toInt()
+    private const val MUTED = 0xFF9C9C9C.toInt()
 
     private fun prefs(c: Context) = c.getSharedPreferences("AirBridgePrefs", Context.MODE_PRIVATE)
     private const val SEEN = "CONTROL_GUIDE_SEEN"

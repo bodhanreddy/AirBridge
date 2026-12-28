@@ -7,7 +7,6 @@ import android.net.NetworkCapabilities
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -58,11 +57,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is always dark: light status / navigation bar icons whatever the system theme is.
-        enableEdgeToEdge(
-            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
+        // Bar icons follow the app's theme (Settings → Theme); AirBridgeTheme updates them on a change.
+        com.shazan.airbridge.ui.theme.themedEdgeToEdge(this)
         // A pairing link is one-shot: only a fresh launch carries it, and it is removed from the activity's intent so a
         // process restart, rotation or recreate never re-runs an old link (which would fail and drop the connection).
         if (savedInstanceState == null) {

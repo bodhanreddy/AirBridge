@@ -459,7 +459,7 @@ private fun RowScope.FRowSwitch(c: RemoteKeyboardController, weight: Float) {
     val fKeys = c.fRowIsFKeys
     val view = LocalView.current
     val dense = LocalDense.current
-    val m = Modifier.weight(weight).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(Tp.KeyFace)
+    val m = Modifier.weight(weight).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(Tp.KeyFace)
             .semantics {
                 role = Role.Switch
                 contentDescription = "Function row"
@@ -628,7 +628,7 @@ private fun RowScope.CapsKey(c: RemoteKeyboardController, weight: Float) {
 private fun KeyCap(
     modifier: Modifier,
     look: Look = Look.Normal,
-    radius: Dp = 8.dp,
+    radius: Dp = 6.dp,
     haptic: Int = HapticFeedbackConstants.KEYBOARD_TAP,
     onDown: () -> Unit,
     onUp: () -> Unit = {},

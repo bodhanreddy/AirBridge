@@ -1,5 +1,7 @@
 package com.shazan.airbridge.control.trackpad
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
@@ -59,7 +61,6 @@ import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.LaptopMac
-import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.TouchApp
@@ -68,9 +69,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -200,7 +199,7 @@ class TrackpadActivity : ComponentActivity() {
             ?.let { prefs.edit().putString(PREF_MODE, it.name).apply() }
         FirmPress.calibrator.load(prefs)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Tp.Accent, surface = Tp.Surface, background = Tp.Background)) {
+            com.shazan.airbridge.ui.theme.RemoteTheme(onTheme = { Tp.dark = it }) {
                 TrackpadScreen(prefs)
             }
         }
@@ -585,8 +584,7 @@ class TrackpadActivity : ComponentActivity() {
         val pressure = remember { com.shazan.airbridge.control.trackpad.PressureFeed() }
         val padLabel = stringResource(R.string.tp_mode_trackpad)
         Box(
-            modifier.clip(RoundedCornerShape(16.dp)).background(Tp.Surface)
-                .border(1.dp, Tp.SurfaceHigh, RoundedCornerShape(16.dp))
+            modifier.clip(RoundedCornerShape(Tp.Radius)).background(Tp.Surface)
                 .semantics { contentDescription = padLabel }
                 // Keeps edge back/home swipes off the pad where Android allows it (≤ 200 dp per edge).
                 // It cannot stop OEM three-finger gestures; see OsGestureGuard.
@@ -617,7 +615,7 @@ class TrackpadActivity : ComponentActivity() {
                 Text(
                     if (active.platform == "android") stringResource(R.string.tp_help_phone)
                     else stringResource(R.string.tp_help_computer),
-                    color = Tp.MutedForeground.copy(alpha = 0.6f),
+                    color = Tp.MutedForeground,
                     fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.widthIn(max = 520.dp).padding(24.dp),
                 )
@@ -636,7 +634,7 @@ class TrackpadActivity : ComponentActivity() {
         ) {
             Text("Gesture log · fingers now: $fingers · long-press Trackpad to hide", color = Tp.Accent, fontSize = 11.sp, lineHeight = 14.sp)
             for (l in lines.asReversed()) {
-                Text(l, color = Tp.Foreground.copy(alpha = 0.9f), fontSize = 11.sp, lineHeight = 14.sp,
+                Text(l, color = Color.White.copy(alpha = 0.9f), fontSize = 11.sp, lineHeight = 14.sp,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
             }
         }
@@ -682,12 +680,12 @@ class TrackpadActivity : ComponentActivity() {
     @Composable
     private fun HybridBar(screenKeyboard: Boolean, onRails: () -> Unit, onKeyboard: () -> Unit, onExit: () -> Unit) {
         val button: @Composable (androidx.compose.ui.graphics.vector.ImageVector, String, Boolean, () -> Unit) -> Unit = { icon, label, on, click ->
-            IconButton(onClick = click, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Tp.SurfaceHigh else Color.Transparent)) {
+            IconButton(onClick = click, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Tp.Line else Color.Transparent)) {
                 Icon(icon, contentDescription = label, tint = Tp.Foreground.copy(alpha = 0.85f), modifier = Modifier.size(20.dp))
             }
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Tp.Surface).border(1.dp, Tp.SurfaceHigh, RoundedCornerShape(14.dp)),
+            Modifier.fillMaxWidth().border(1.dp, Tp.Line, RoundedCornerShape(Tp.ControlRadius)),
             horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
         ) {
             button(Icons.Default.Dashboard, stringResource(R.string.tp_layout_rails), false, onRails)
@@ -701,8 +699,8 @@ class TrackpadActivity : ComponentActivity() {
     @Composable
     private fun OsGestureBanner(onOpenSettings: () -> Unit, onDontShowAgain: () -> Unit, onDismiss: () -> Unit) {
         Row(
-            Modifier.widthIn(max = 620.dp).clip(RoundedCornerShape(Tp.Radius)).background(Tp.Surface)
-                .border(1.dp, Tp.Border, RoundedCornerShape(Tp.Radius))
+            Modifier.widthIn(max = 620.dp).clip(RoundedCornerShape(Tp.Radius)).background(Tp.Background)
+                .border(1.dp, Tp.Line, RoundedCornerShape(Tp.Radius))
                 .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite }
                 .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -712,7 +710,7 @@ class TrackpadActivity : ComponentActivity() {
             Column(Modifier.weight(1f, fill = false)) {
                 Text(
                     stringResource(R.string.tp_os_took_touch),
-                    color = Tp.Foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp,
+                    color = Tp.Foreground, fontSize = 14.sp, fontWeight = FontWeight.Medium, lineHeight = 18.sp,
                 )
                 Text(
                     stringResource(R.string.tp_os_took_touch_body),
@@ -734,36 +732,37 @@ class TrackpadActivity : ComponentActivity() {
                 .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 
     @Composable
     private fun StatusBanner(text: String, modifier: Modifier) {
         Row(
-            modifier.clip(RoundedCornerShape(Tp.Radius)).background(Tp.Surface)
-                .border(1.dp, Tp.SurfaceHigh, RoundedCornerShape(Tp.Radius))
+            modifier.clip(RoundedCornerShape(Tp.Radius)).background(Tp.Background)
+                .border(1.dp, Tp.Line, RoundedCornerShape(Tp.Radius))
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(9.dp).clip(CircleShape).background(Tp.Destructive))
+            Box(Modifier.size(8.dp).clip(CircleShape).background(Tp.MutedForeground))
             Spacer(Modifier.width(10.dp))
-            Text(text, color = Tp.Foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(text, color = Tp.Foreground, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 
     @Composable
     private fun BusyBanner(holder: String) {
         Row(
-            Modifier.clip(RoundedCornerShape(Tp.Radius)).background(Tp.Warning)
+            Modifier.clip(RoundedCornerShape(Tp.Radius)).background(Tp.Background)
+                .border(1.dp, Tp.Warning, RoundedCornerShape(Tp.Radius))
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Default.PanTool, contentDescription = null, tint = Tp.OnWarning, modifier = Modifier.size(18.dp))
+            Box(Modifier.size(8.dp).clip(CircleShape).background(Tp.Warning))
             Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.tp_used_by, holder), color = Tp.OnWarning, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.tp_used_by, holder), color = Tp.Foreground, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 
@@ -791,9 +790,12 @@ class TrackpadActivity : ComponentActivity() {
         onToggleFull: () -> Unit,
         onClose: () -> Unit,
     ) {
+        val line = Tp.Line
         Row(
             // Screen mode: a slimmer bar, so the mirrored picture gets the height.
-            Modifier.fillMaxWidth().background(Tp.Background).then(modifier).height(if (mode == Mode.Screen) Tp.BarHeightScreen else Tp.BarHeight).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().background(Tp.Background).then(modifier).height(if (mode == Mode.Screen) Tp.BarHeightScreen else Tp.BarHeight)
+                .drawBehind { drawLine(line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -858,38 +860,33 @@ class TrackpadActivity : ComponentActivity() {
         val chipDesc = stringResource(R.string.tp_chip_desc, active?.let { stringResource(R.string.tp_controlling, it.name) }
             ?: wanted?.let { stringResource(R.string.tp_not_connected_to, it) } ?: stringResource(R.string.tp_no_computer))
         Box(modifier) {
-            Row(
-                Modifier.height(Tp.TouchTarget).clip(RoundedCornerShape(Tp.Radius)).background(Tp.Surface)
+            Box(
+                Modifier.height(Tp.TouchTarget).clip(RoundedCornerShape(Tp.ControlRadius))
                     // Always opens the picker: shows what can be controlled, even when there is one device.
                     .clickable(role = Role.DropdownList) { menu = true }
                     .semantics(mergeDescendants = true) {
                         contentDescription = chipDesc
-                    }
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    },
+                contentAlignment = Alignment.Center,
             ) {
-                Box {
-                    Icon(
-                        platformIcon(active?.platform), contentDescription = null,
-                        tint = if (active != null) Tp.Foreground else Tp.MutedForeground, modifier = Modifier.size(22.dp),
+                Row(
+                    Modifier.height(36.dp).border(1.dp, Tp.Line, RoundedCornerShape(Tp.ControlRadius)).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(if (active != null) Tp.Accent else Tp.MutedForeground))
+                    Spacer(Modifier.width(8.dp))
+                    // Narrow (portrait phone): the kind of device only; the name is in the menu.
+                    if (narrow) Icon(platformIcon(active?.platform), contentDescription = null, tint = Tp.Foreground, modifier = Modifier.size(20.dp))
+                    else Text(
+                        active?.name ?: wanted ?: stringResource(R.string.tp_no_device),
+                        color = if (active != null) Tp.Foreground else Tp.MutedForeground,
+                        fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = if (compact) 120.dp else 260.dp),
                     )
-                    Box(
-                        Modifier.align(Alignment.BottomEnd).size(9.dp).clip(CircleShape).background(Tp.Background)
-                            .padding(1.5.dp).clip(CircleShape)
-                            .background(if (active != null) Tp.Accent else Tp.Destructive),
-                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Default.ExpandMore, contentDescription = null, tint = Tp.MutedForeground, modifier = Modifier.size(16.dp))
                 }
-                // Narrow (portrait phone): the icon and its status dot only; the name is in the menu.
-                if (!narrow) Spacer(Modifier.width(10.dp))
-                if (!narrow) Text(
-                    active?.name ?: wanted ?: stringResource(R.string.tp_no_device),
-                    color = if (active != null) Tp.Foreground else Tp.MutedForeground,
-                    fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = if (compact) 120.dp else 260.dp),
-                )
-                Spacer(Modifier.width(4.dp))
-                Icon(Icons.Default.ExpandMore, contentDescription = null, tint = Tp.MutedForeground, modifier = Modifier.size(20.dp))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Tp.Surface) {
                 if (choices.isEmpty()) DropdownMenuItem(
@@ -906,7 +903,7 @@ class TrackpadActivity : ComponentActivity() {
                         text = {
                             Column {
                                 Text(c.name, color = if (selectable) Tp.Foreground else Tp.MutedForeground,
-                                    fontWeight = if (c.id == active?.id) FontWeight.SemiBold else FontWeight.Normal)
+                                    fontWeight = if (c.id == active?.id) FontWeight.Medium else FontWeight.Normal)
                                 Text(
                                     when (c.state) {
                                         ChoiceState.READY -> platformLabel(c.plat)
@@ -932,36 +929,31 @@ class TrackpadActivity : ComponentActivity() {
     /** Segmented control; long-press on "Screen" toggles the stream stats, on "Trackpad" the gesture log. */
     @Composable
     private fun ModeSwitcher(mode: Mode, compact: Boolean, onMode: (Mode) -> Unit, onToggleStats: () -> Unit, onToggleGestureLog: () -> Unit) {
-        Row(
-            Modifier.height(Tp.TouchTarget).clip(RoundedCornerShape(Tp.Radius)).background(Tp.Surface).padding(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+            val ink = Tp.Foreground
             Mode.entries.forEach { m ->
                 val selected = m == mode
                 val modeLabel = stringResource(m.labelRes)
-                Row(
+                Box(
                     Modifier.fillMaxHeight().widthIn(min = Tp.TouchTarget)
-                        .clip(RoundedCornerShape(Tp.Radius - 3.dp))
-                        .background(if (selected) Tp.SurfaceHigh else Color.Transparent)
                         .combinedClickable(
                             role = Role.Tab,
                             onClick = { onMode(m) },
                             onLongClick = when (m) { Mode.Screen -> onToggleStats; Mode.Trackpad -> onToggleGestureLog; else -> null },
                         )
+                        .drawBehind {
+                            if (selected) drawLine(ink, Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), 2.dp.toPx())
+                        }
                         .semantics(mergeDescendants = true) { this.selected = selected; contentDescription = modeLabel }
-                        .padding(horizontal = if (compact) 10.dp else 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
+                        .padding(horizontal = if (compact) 10.dp else 16.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Icon(m.icon, contentDescription = null, tint = if (selected) Tp.Foreground else Tp.MutedForeground, modifier = Modifier.size(20.dp))
-                    if (!compact) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            modeLabel, fontSize = 14.sp,
-                            color = if (selected) Tp.Foreground else Tp.MutedForeground,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        )
-                    }
+                    if (compact) Icon(m.icon, contentDescription = null, tint = if (selected) Tp.Foreground else Tp.MutedForeground, modifier = Modifier.size(20.dp))
+                    else Text(
+                        modeLabel, fontSize = 14.sp,
+                        color = if (selected) Tp.Foreground else Tp.MutedForeground,
+                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                    )
                 }
             }
         }
@@ -970,19 +962,24 @@ class TrackpadActivity : ComponentActivity() {
     @Composable
     private fun ToggleButton(icon: ImageVector, label: String?, on: Boolean, description: String, onClick: () -> Unit) {
         val stateDesc = stringResource(R.string.tp_toggle_desc, description, stringResource(if (on) R.string.tp_on else R.string.tp_off))
-        Row(
-            Modifier.height(Tp.TouchTarget).widthIn(min = Tp.TouchTarget).clip(RoundedCornerShape(Tp.Radius))
-                .background(if (on) Tp.Accent.copy(alpha = 0.18f) else Tp.Surface)
+        Box(
+            Modifier.height(Tp.TouchTarget).widthIn(min = Tp.TouchTarget).clip(RoundedCornerShape(Tp.ControlRadius))
                 .clickable(role = Role.Switch, onClick = onClick)
-                .semantics(mergeDescendants = true) { contentDescription = stateDesc }
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+                .semantics(mergeDescendants = true) { contentDescription = stateDesc },
+            contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = if (on) Tp.Accent else Tp.MutedForeground, modifier = Modifier.size(20.dp))
-            if (label != null) {
-                Spacer(Modifier.width(8.dp))
-                Text(label, fontSize = 14.sp, color = if (on) Tp.Foreground else Tp.MutedForeground, fontWeight = FontWeight.Medium)
+            Row(
+                Modifier.height(36.dp).widthIn(min = 40.dp)
+                    .background(if (on) Tp.Surface else Color.Transparent, RoundedCornerShape(Tp.ControlRadius))
+                    .border(1.dp, Tp.Line, RoundedCornerShape(Tp.ControlRadius))
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                // A label says it in words; without room for one, the icon stands in.
+                if (label == null) Icon(icon, contentDescription = null, tint = if (on) Tp.Foreground else Tp.MutedForeground, modifier = Modifier.size(20.dp))
+                else Text(label, fontSize = 13.sp, color = if (on) Tp.Foreground else Tp.MutedForeground,
+                    fontWeight = if (on) FontWeight.Medium else FontWeight.Normal)
             }
         }
     }

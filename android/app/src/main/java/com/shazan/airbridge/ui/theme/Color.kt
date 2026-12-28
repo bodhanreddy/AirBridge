@@ -5,64 +5,58 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * AirBridge palette: neutral graphite (no blue-slate tint), white primary actions, one calm blue
- * accent used sparingly (selection, links, "connected"). No green anywhere.
+ * The Desk palette (same as the Windows app): paper and ink, with one orange accent for the connection.
  * Raw ARGB values live only here; screens use MaterialTheme.colorScheme / [AbTheme.status].
- * Contrast (WCAG) on Surface #1B1B1E: OnSurface 16:1, OnSurfaceMuted 7.0:1, Accent 6.3:1,
- * Danger 6.0:1, Warning 11:1.
+ * [Palette] is the dark set, also used by what floats over other apps (bubble, guide overlay, share targets).
  */
 object Palette {
-    const val BACKGROUND = 0xFF0F0F11
-    const val SURFACE = 0xFF1B1B1E
-    const val SURFACE_HIGH = 0xFF27272B
-    const val SECONDARY = 0xFF34343A
-    const val ON_SURFACE = 0xFFF4F4F6
-    const val ON_SURFACE_MUTED = 0xFFA1A1A8
-    /** Control boundaries (3.3:1 on Surface). */
-    const val OUTLINE = 0xFF6B6B73
-    /** Decorative dividers. */
-    const val OUTLINE_VARIANT = 0xFF2F2F34
-    /** Filled primary buttons: light on dark, like the system's own. */
-    const val PRIMARY = 0xFFF4F4F6
-    const val ON_PRIMARY = 0xFF0F0F11
-    /** The one accent: selection, links, switches, "connected". */
-    const val ACCENT = 0xFF5B9DFF
-    const val ON_ACCENT = 0xFF0F0F11
+    const val BACKGROUND = 0xFF141414
+    const val SURFACE = 0xFF1E1E1E
+    const val SURFACE_HIGH = 0xFF303030
+    const val ON_SURFACE = 0xFFEDEDED
+    const val ON_SURFACE_MUTED = 0xFF9C9C9C
+    const val OUTLINE_VARIANT = 0xFF303030
+    const val ACCENT = 0xFFFF8A4C
     const val DANGER = 0xFFFF7A7A
-    const val DANGER_FILL = 0xFFE5484D
-    const val WARNING = 0xFFFFC53D
-    const val INFO = 0xFF5B9DFF
-    const val SCRIM = 0xCC0F0F11
+    const val DANGER_FILL = 0xFFB3261E
+    const val WARNING = 0xFFFF8A4C
+    const val SCRIM = 0xCC141414
 
     fun argb(v: Long): Int = v.toInt()
 }
 
-val Background = Color(Palette.BACKGROUND)
-val Surface = Color(Palette.SURFACE)
-val SurfaceHigh = Color(Palette.SURFACE_HIGH)
-val Secondary = Color(Palette.SECONDARY)
-val OnSurface = Color(Palette.ON_SURFACE)
-val OnSurfaceMuted = Color(Palette.ON_SURFACE_MUTED)
-val Outline = Color(Palette.OUTLINE)
-val OutlineVariant = Color(Palette.OUTLINE_VARIANT)
-val Primary = Color(Palette.PRIMARY)
-val OnPrimary = Color(Palette.ON_PRIMARY)
-val Accent = Color(Palette.ACCENT)
-val OnAccent = Color(Palette.ON_ACCENT)
-val Danger = Color(Palette.DANGER)
-val DangerFill = Color(Palette.DANGER_FILL)
-val Warning = Color(Palette.WARNING)
-val Info = Color(Palette.INFO)
-val Scrim = Color(Palette.SCRIM)
-
-/** Semantic status colours (device chips, transfer results). Always paired with a text label. */
+/** One theme's colours. */
 @Immutable
-data class StatusColors(
-    val success: Color = Accent,
-    val warning: Color = Warning,
-    val info: Color = Info,
-    val neutral: Color = OnSurfaceMuted,
-    val danger: Color = Danger,
+class DeskColors(
+    val bg: Color,
+    val surface: Color,
+    val line: Color,
+    val ink: Color,
+    val muted: Color,
+    val accent: Color,
+    val danger: Color,
 )
 
-val LocalStatusColors = staticCompositionLocalOf { StatusColors() }
+val LightDesk = DeskColors(
+    bg = Color(0xFFFFFFFF), surface = Color(0xFFF2F2F1), line = Color(0xFFDEDEDD), ink = Color(0xFF141414),
+    muted = Color(0xFF616161), accent = Color(0xFFC2410C), danger = Color(0xFFB3261E),
+)
+
+val DarkDesk = DeskColors(
+    bg = Color(Palette.BACKGROUND), surface = Color(Palette.SURFACE), line = Color(Palette.OUTLINE_VARIANT), ink = Color(Palette.ON_SURFACE),
+    muted = Color(Palette.ON_SURFACE_MUTED), accent = Color(Palette.ACCENT), danger = Color(Palette.DANGER),
+)
+
+/** Semantic status colours (device status, transfer results). Always paired with a text label. */
+@Immutable
+data class StatusColors(
+    val success: Color,
+    val warning: Color,
+    val info: Color,
+    val neutral: Color,
+    val danger: Color,
+)
+
+internal fun statusColors(c: DeskColors) = StatusColors(success = c.accent, warning = c.muted, info = c.accent, neutral = c.muted, danger = c.danger)
+
+val LocalStatusColors = staticCompositionLocalOf { statusColors(DarkDesk) }

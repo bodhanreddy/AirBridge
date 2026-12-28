@@ -1,5 +1,6 @@
 package com.shazan.airbridge.ui.devices
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.shazan.airbridge.R
 import com.shazan.airbridge.connection.ConnectionHub
 import com.shazan.airbridge.connection.TransferUi
@@ -39,7 +42,7 @@ import com.shazan.airbridge.ui.theme.AbTheme
 import com.shazan.airbridge.ui.theme.Dimens
 
 @Composable
-internal fun TransferCard(t: TransferUi) {
+internal fun TransferCard(t: TransferUi, flat: Boolean = false) {
     val ctx = LocalContext.current
     val open = t.received
     var asking by remember { mutableStateOf(false) }
@@ -51,15 +54,14 @@ internal fun TransferCard(t: TransferUi) {
             dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.xfer_cancel_keep)) } },
         )
     }
-    AbCard(onClick = open?.let { r -> { r.open(ctx) } }) {
-        Column(Modifier.padding(Dimens.md), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+    val content: @Composable () -> Unit = {
+        Column(Modifier.padding(horizontal = if (flat) 0.dp else Dimens.md, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+            Text(t.fileName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
             Text(when {
                 t.incoming && t.result != null -> stringResource(R.string.xf_received_from, t.peerName)
                 t.incoming -> stringResource(R.string.receiving_from, t.peerName)
                 else -> stringResource(R.string.sending_to, t.peerName)
-            }, style = MaterialTheme.typography.titleSmall)
-            Text(t.fileName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (t.result == null) {
                 val pctLabel = stringResource(R.string.percent_label)
                 val p = if (t.bytesTotal > 0) (t.bytesDone.toFloat() / t.bytesTotal).coerceIn(0f, 1f) else 0f
@@ -67,6 +69,7 @@ internal fun TransferCard(t: TransferUi) {
                     progress = { p },
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = pctLabel.format((p * 100).toInt()) },
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    drawStopIndicator = {},
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (t.cancelling) stringResource(R.string.xfer_cancelling)
@@ -90,5 +93,11 @@ internal fun TransferCard(t: TransferUi) {
                 }
             }
         }
+    }
+    val onOpen: (() -> Unit)? = open?.let { r -> { r.open(ctx) } }
+    if (!flat) AbCard(onClick = onOpen) { content() }
+    else Column(if (onOpen != null) Modifier.fillMaxWidth().clickable(onClick = onOpen) else Modifier.fillMaxWidth()) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        content()
     }
 }

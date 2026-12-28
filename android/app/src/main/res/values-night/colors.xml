@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ab_background">#FF141414</color>
+    <color name="ab_surface">#FF1E1E1E</color>
+    <color name="ab_on_surface">#FFEDEDED</color>
+    <color name="ab_accent">#FFFF8A4C</color>
+</resources>

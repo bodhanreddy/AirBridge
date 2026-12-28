@@ -173,14 +173,15 @@ internal fun Notice(title: String, body: String?, actionLabel: String? = null, o
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(title, color = Tp.Foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Text(title, color = Tp.Foreground, fontSize = 17.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
             if (body != null) Text(body, color = Tp.MutedForeground, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
             if (actionLabel != null && onAction != null) {
                 Button(
                     onClick = onAction,
-                    colors = ButtonDefaults.buttonColors(containerColor = Tp.Accent, contentColor = Tp.OnAccent),
+                    colors = ButtonDefaults.buttonColors(containerColor = Tp.Foreground, contentColor = Tp.Background),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(Tp.ControlRadius),
                     modifier = Modifier.padding(top = 8.dp),
-                ) { Text(actionLabel, fontWeight = FontWeight.SemiBold) }
+                ) { Text(actionLabel, fontWeight = FontWeight.Medium) }
             }
         }
     }

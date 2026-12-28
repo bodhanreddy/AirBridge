@@ -2,6 +2,7 @@ package com.shazan.airbridge.ui.theme
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,8 +78,8 @@ fun fitOneLine(style: TextStyle, min: Float = 11f): TextAutoSize =
 
 /** Shared building blocks for AirBridge screens. Colours come only from the theme. */
 
-/** How much of a page's end lies under the floating tab bar: scrolling pages end with this much room. 0 where there is no bar. */
-val LocalBarRoom = androidx.compose.runtime.compositionLocalOf { 0.dp }
+/** Side padding of a row: inside a card or panel it needs some, in a plain [AbGroup] the page's own is enough. */
+val LocalRowPadding = androidx.compose.runtime.compositionLocalOf { Dimens.md }
 /** False for a tab that is kept but not on screen: it must not take the Back key. */
 val LocalPageShown = androidx.compose.runtime.compositionLocalOf { true }
 
@@ -154,28 +156,58 @@ fun AbScaffold(
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = Dimens.xs, top = Dimens.lg, bottom = Dimens.sm).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.padding(top = Dimens.lg, bottom = Dimens.sm).semantics { heading() },
     )
 }
 
+/** A flat panel: the page's own colour with a hairline around it. */
 @Composable
-fun AbCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun AbCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, border: Color = MaterialTheme.colorScheme.outlineVariant, content: @Composable ColumnScope.() -> Unit) {
     val colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
+    val line = BorderStroke(1.dp, border)
+    val body: @Composable ColumnScope.() -> Unit = {
+        CompositionLocalProvider(LocalRowPadding provides Dimens.md) { content() }
+    }
     if (onClick != null) {
-        Card(onClick = onClick, shape = MaterialTheme.shapes.large, colors = colors, modifier = modifier.fillMaxWidth(), content = content)
+        Card(onClick = onClick, shape = MaterialTheme.shapes.large, colors = colors, border = line, modifier = modifier.fillMaxWidth(), content = body)
     } else {
-        Card(shape = MaterialTheme.shapes.large, colors = colors, modifier = modifier.fillMaxWidth(), content = content)
+        Card(shape = MaterialTheme.shapes.large, colors = colors, border = line, modifier = modifier.fillMaxWidth(), content = body)
     }
 }
 
-/** Divider between rows inside one [AbCard]. */
+/** Rows that belong together, with a hairline above the first and between them ([RowDivider]). No box around them. */
 @Composable
-fun RowDivider() = HorizontalDivider(Modifier.padding(start = Dimens.md), color = MaterialTheme.colorScheme.outlineVariant)
+fun AbGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    CompositionLocalProvider(LocalRowPadding provides 0.dp) {
+        Column(modifier.fillMaxWidth()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            content()
+        }
+    }
+}
+
+/** Divider between rows inside one [AbGroup] or [AbCard]. */
+@Composable
+fun RowDivider() = HorizontalDivider(Modifier.padding(start = LocalRowPadding.current), color = MaterialTheme.colorScheme.outlineVariant)
+
+/** The outlined button at the end of a row; [primary] fills it with ink. */
+@Composable
+fun RowButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false) {
+    val c = MaterialTheme.colorScheme
+    Button(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        colors = if (primary) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(contentColor = c.onSurface),
+        border = if (primary) null else BorderStroke(1.dp, c.outlineVariant),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        modifier = modifier.heightIn(min = 44.dp),
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+}
 
 /** Platform glyph in a soft rounded tile. Decorative when the name is shown beside it. */
 @Composable
@@ -243,7 +275,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-        border = ButtonDefaults.outlinedButtonBorder(true).copy(brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.outline)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         contentPadding = PaddingValues(horizontal = Dimens.md),
         modifier = modifier.fillMaxWidth().heightIn(min = Dimens.buttonHeight),
     ) {
@@ -267,22 +299,22 @@ fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boo
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = Dimens.md, vertical = Dimens.sm),
+            .padding(horizontal = LocalRowPadding.current, vertical = Dimens.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(Dimens.md))
         Switch(
             checked = checked, onCheckedChange = null, enabled = enabled,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Background,
-                checkedTrackColor = OnSurface,
-                checkedBorderColor = Color.Transparent,
+                checkedThumbColor = MaterialTheme.colorScheme.background,
+                checkedTrackColor = MaterialTheme.colorScheme.onSurface,
+                checkedBorderColor = MaterialTheme.colorScheme.onSurface,
                 uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                uncheckedTrackColor = MaterialTheme.colorScheme.background,
                 uncheckedBorderColor = MaterialTheme.colorScheme.outline,
             ),
         )
@@ -299,12 +331,12 @@ fun InfoRow(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Dimens.md, vertical = Dimens.sm),
+        modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = LocalRowPadding.current, vertical = Dimens.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) { leading(); Spacer(Modifier.width(Dimens.md)) }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(Dimens.sm))

@@ -1,26 +1,31 @@
 package com.shazan.airbridge.ui.pairing
 
+import com.shazan.airbridge.ui.theme.RowDivider
+import com.shazan.airbridge.ui.theme.RowButton
+import com.shazan.airbridge.ui.theme.PrimaryButton
+import com.shazan.airbridge.ui.theme.LocalRowPadding
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
 import android.Manifest
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NearMe
-import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
@@ -36,7 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -50,15 +54,11 @@ import com.shazan.airbridge.connection.transport.NearbyTransport
 import com.shazan.airbridge.ui.common.SearchingCard
 import com.shazan.airbridge.ui.common.granted
 import com.shazan.airbridge.ui.common.toast
-import com.shazan.airbridge.ui.theme.AbCard
 import com.shazan.airbridge.ui.theme.AbScaffold
-import com.shazan.airbridge.ui.theme.ChipTone
 import com.shazan.airbridge.ui.theme.Dimens
 import com.shazan.airbridge.ui.theme.InfoRow
-import com.shazan.airbridge.ui.theme.PlatformAvatar
 import com.shazan.airbridge.ui.theme.SecondaryButton
 import com.shazan.airbridge.ui.theme.SectionHeader
-import com.shazan.airbridge.ui.theme.StatusChip
 import com.shazan.airbridge.ui.theme.platformLabel
 import kotlinx.coroutines.launch
 
@@ -127,37 +127,24 @@ internal fun AddDeviceScreen(
         onBack = onBack,
         actions = { if (onBack == null) IconButton(onClick = onOpenSettings) { Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings)) } },
         bottomBar = {
-            Row(Modifier.navigationBarsPadding().padding(Dimens.md), horizontalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-                SecondaryButton(stringResource(R.string.scan_qr), icon = Icons.Outlined.QrCodeScanner, modifier = Modifier.weight(1f), onClick = {
-                    if (granted(ctx, Manifest.permission.CAMERA)) onOpenScanner() else cameraLauncher.launch(Manifest.permission.CAMERA)
-                })
-                SecondaryButton(stringResource(R.string.show_qr), icon = Icons.Outlined.QrCode2, modifier = Modifier.weight(1f), onClick = { showQr = true })
+            Column(Modifier.navigationBarsPadding()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.padding(Dimens.md), horizontalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+                    PrimaryButton(stringResource(R.string.scan_qr), modifier = Modifier.weight(1f), onClick = {
+                        if (granted(ctx, Manifest.permission.CAMERA)) onOpenScanner() else cameraLauncher.launch(Manifest.permission.CAMERA)
+                    })
+                    SecondaryButton(stringResource(R.string.show_qr), modifier = Modifier.weight(1f), onClick = { showQr = true })
+                }
             }
         },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+        CompositionLocalProvider(LocalRowPadding provides 0.dp) {
+        LazyColumn(Modifier.fillMaxSize()) {
             item {
                 Text(
                     stringResource(R.string.add_intro),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            item {
-                // The other device doesn't have the app: AirWeb works through any browser, nothing to pair.
-                AbCard(onClick = { ctx.startActivity(AirWebActivity.intent(ctx, emptyList())) }) {
-                    InfoRow(
-                        title = stringResource(R.string.airweb),
-                        subtitle = stringResource(R.string.airweb_card_sub),
-                        leading = {
-                            Box(Modifier.size(Dimens.avatar).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium),
-                                contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.QrCode2, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(Dimens.iconMd))
-                            }
-                        },
-                        trailing = { Text(stringResource(R.string.open), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary) },
-                    )
-                }
             }
             item { SectionHeader(stringResource(R.string.on_this_wifi)) }
             if (hostList.isEmpty()) item {
@@ -165,14 +152,15 @@ internal fun AddDeviceScreen(
             }
             items(hostList, key = { it.id }) { host ->
                 val isPaired = host.id in pairedIds
-                AbCard(onClick = if (isPaired) null else ({ onPickHost(host) })) {
+                Column(if (isPaired) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().clickable { onPickHost(host) }) {
+                    RowDivider()
                     InfoRow(
                         title = host.name,
                         subtitle = platformLabel(host.plat),
-                        leading = { PlatformAvatar(host.plat) },
                         trailing = {
-                            if (isPaired) StatusChip(stringResource(R.string.paired), ChipTone.SUCCESS)
-                            else Text(stringResource(R.string.pair), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
+                            if (isPaired) Text(stringResource(R.string.paired), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else RowButton(stringResource(R.string.pair), onClick = { onPickHost(host) }, primary = true)
                         },
                     )
                 }
@@ -182,7 +170,8 @@ internal fun AddDeviceScreen(
                 // the other device can still dial this one directly.
                 val mine = remember { com.shazan.airbridge.connection.transport.LanHost.localAddresses() }
                 val port = com.shazan.airbridge.connection.transport.LanHost.port
-                AbCard(onClick = { askAddress = true }) {
+                Column(Modifier.fillMaxWidth().clickable { askAddress = true }) {
+                    RowDivider()
                     InfoRow(
                         title = stringResource(R.string.connect_by_address),
                         subtitle = when {
@@ -191,41 +180,49 @@ internal fun AddDeviceScreen(
                             mine.isNotEmpty() && port > 0 -> stringResource(R.string.by_address_mine, mine.first() + if (port != 47632) ":$port" else "")
                             else -> stringResource(R.string.by_address_sub)
                         },
-                        leading = { PlatformAvatar("") },
-                        trailing = { Text(stringResource(R.string.enter), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary) },
+                        trailing = { RowButton(stringResource(R.string.enter), onClick = { askAddress = true }) },
                     )
                 }
             }
             item { SectionHeader(stringResource(R.string.nearby_phones)) }
             if (!nearbyOk) item {
-                AbCard {
-                    InfoRow(
-                        title = stringResource(R.string.find_nearby),
-                        subtitle = stringResource(R.string.find_nearby_sub),
-                        leading = { PlatformAvatar("android") },
-                    )
-                    Box(Modifier.padding(start = Dimens.md, end = Dimens.md, bottom = Dimens.md)) {
-                        SecondaryButton(stringResource(R.string.allow_nearby), icon = Icons.Outlined.NearMe, onClick = requestNearby)
-                    }
+                Column(Modifier.fillMaxWidth()) {
+                    RowDivider()
+                    InfoRow(title = stringResource(R.string.find_nearby), subtitle = stringResource(R.string.find_nearby_sub))
+                    RowButton(stringResource(R.string.allow_nearby), onClick = requestNearby, modifier = Modifier.padding(bottom = Dimens.sm))
                 }
             } else if (androidList.isEmpty()) item {
                 SearchingCard(Icons.Outlined.NearMe, stringResource(R.string.looking_phones), stringResource(R.string.looking_phones_sub))
             }
             if (nearbyOk) items(androidList, key = { "nearby:" + it.endpointId }) { a ->
-                AbCard(onClick = {
+                val ask = {
                     AirBridgeService.startForUser(ctx)
                     NearbyTransport.requestConnection(a.endpointId)
                     toast(ctx, ctx.getString(R.string.asking, a.name))
-                }) {
+                }
+                Column(Modifier.fillMaxWidth().clickable { ask() }) {
+                    RowDivider()
                     InfoRow(
                         title = a.name,
                         subtitle = stringResource(R.string.android_nearby),
-                        leading = { PlatformAvatar("android") },
-                        trailing = { Text(stringResource(R.string.pair), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary) },
+                        trailing = { RowButton(stringResource(R.string.pair), onClick = ask, primary = true) },
+                    )
+                }
+            }
+            item {
+                // The other device doesn't have the app: AirWeb works through any browser, nothing to pair.
+                val airWeb = { ctx.startActivity(AirWebActivity.intent(ctx, emptyList())) }
+                Column(Modifier.fillMaxWidth().clickable { airWeb() }) {
+                    RowDivider()
+                    InfoRow(
+                        title = stringResource(R.string.airweb),
+                        subtitle = stringResource(R.string.airweb_card_sub),
+                        trailing = { RowButton(stringResource(R.string.open), onClick = airWeb) },
                     )
                 }
             }
             item { Spacer(Modifier.height(Dimens.md)) }
+        }
         }
     }
 }

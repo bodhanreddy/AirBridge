@@ -1,5 +1,6 @@
 package com.shazan.airbridge.ui.settings
 
+import androidx.compose.material3.LinearProgressIndicator
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
@@ -12,7 +13,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,16 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shazan.airbridge.R
 import com.shazan.airbridge.control.accessibility.ControlAccessibilityService
@@ -171,34 +166,21 @@ internal fun SetupEntryCard(onOpen: () -> Unit) {
     val (ready, total) = remember(tick) { PermissionPlan.progress(ctx) }
     val done = ready == total
     AbCard(onClick = onOpen) {
-        Row(Modifier.fillMaxWidth().padding(Dimens.md), verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(ready, total)
-            Spacer(Modifier.width(Dimens.md))
+        Row(Modifier.fillMaxWidth().padding(horizontal = Dimens.md, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(if (done) R.string.setup_done_title else R.string.setup_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                Text(stringResource(if (done) R.string.setup_done_sub else R.string.setup_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (done) R.string.setup_done_title else R.string.setup_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(if (done) stringResource(R.string.setup_done_sub) else stringResource(R.string.setup_progress, ready, total),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!done) LinearProgressIndicator(
+                    progress = { if (total > 0) ready.toFloat() / total else 0f },
+                    modifier = Modifier.fillMaxWidth().padding(top = Dimens.sm).clearAndSetSemantics {},
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    drawStopIndicator = {},
+                )
             }
+            Spacer(Modifier.width(Dimens.md))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-}
-
-/** How far along: a thin white ring on graphite with the count in the middle (a tick once complete). */
-@Composable
-private fun ProgressRing(ready: Int, total: Int, dim: Dp = 48.dp) {
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val fg = MaterialTheme.colorScheme.onSurface
-    val desc = stringResource(R.string.setup_progress, ready, total)
-    Box(Modifier.size(dim).clearAndSetSemantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val stroke = 4.dp.toPx()
-            val topLeft = Offset(stroke / 2, stroke / 2)
-            val arc = Size(this.size.width - stroke, this.size.height - stroke)
-            drawArc(track, 0f, 360f, false, topLeft, arc, style = Stroke(stroke))
-            if (ready > 0) drawArc(fg, -90f, 360f * ready / total, false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-        if (ready == total) Icon(Icons.Filled.Check, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp))
-        else Text("$ready/$total", style = MaterialTheme.typography.labelMedium, color = fg)
     }
 }
 

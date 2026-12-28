@@ -7,11 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,16 +16,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shazan.airbridge.R
 import com.shazan.airbridge.ui.theme.AbCard
 import com.shazan.airbridge.ui.theme.Dimens
-import com.shazan.airbridge.ui.theme.PrimaryButton
+import com.shazan.airbridge.ui.theme.RowButton
 import com.shazan.airbridge.ui.theme.SwitchRow
 
 /** "AirBridge 21 is ready", on top of the devices; nothing at all when there is nothing new. */
@@ -42,32 +37,28 @@ internal fun UpdateCard() {
     var last by remember { mutableStateOf(state) }
     if (state != Updater.State.None) last = state
     AnimatedVisibility(state != Updater.State.None) {
-        AbCard(Modifier.padding(bottom = Dimens.sm)) {
-            Column(Modifier.padding(start = Dimens.md, top = Dimens.sm, end = Dimens.xs, bottom = Dimens.md), verticalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(when (val s = last) {
-                        is Updater.State.Ready -> stringResource(R.string.upd_ready, s.version)
-                        is Updater.State.Loading -> stringResource(R.string.upd_loading, s.version)
-                        is Updater.State.Confirm -> stringResource(R.string.upd_ready, s.version)
-                        is Updater.State.Installing -> stringResource(R.string.upd_installing, s.version)
-                        is Updater.State.Failed -> stringResource(R.string.upd_failed)
-                        else -> ""
-                    }, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    if (last !is Updater.State.Installing) IconButton(onClick = { Updater.later() }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.upd_later), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(Dimens.iconSm)) }
-                }
-                Column(Modifier.padding(end = Dimens.sm), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-                    when (val s = last) {
-                        is Updater.State.Ready -> {
-                            PrimaryButton(stringResource(R.string.upd_go, Formatter.formatShortFileSize(ctx, s.size)), onClick = { Updater.update() })
-                        }
-                        is Updater.State.Confirm -> PrimaryButton(stringResource(R.string.upd_install), onClick = { Updater.openConfirm() })
-                        is Updater.State.Loading -> LinearProgressIndicator(progress = { s.part }, modifier = Modifier.fillMaxWidth(), trackColor = MaterialTheme.colorScheme.surfaceVariant)
-                        is Updater.State.Failed -> {
-                            Text(s.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            PrimaryButton(stringResource(R.string.upd_again), onClick = { Updater.update() })
-                        }
+        AbCard {
+            Column(Modifier.padding(horizontal = Dimens.md, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+                val s = last
+                Text(when (s) {
+                    is Updater.State.Ready -> stringResource(R.string.upd_ready, s.version)
+                    is Updater.State.Loading -> stringResource(R.string.upd_loading, s.version)
+                    is Updater.State.Confirm -> stringResource(R.string.upd_ready, s.version)
+                    is Updater.State.Installing -> stringResource(R.string.upd_installing, s.version)
+                    is Updater.State.Failed -> stringResource(R.string.upd_failed)
+                    else -> ""
+                }, style = MaterialTheme.typography.titleSmall)
+                if (s is Updater.State.Failed) Text(s.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (s is Updater.State.Loading) LinearProgressIndicator(progress = { s.part }, modifier = Modifier.fillMaxWidth(),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant, drawStopIndicator = {})
+                if (s !is Updater.State.Installing) Row(horizontalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+                    when (s) {
+                        is Updater.State.Ready -> RowButton(stringResource(R.string.upd_go, Formatter.formatShortFileSize(ctx, s.size)), onClick = { Updater.update() }, primary = true)
+                        is Updater.State.Confirm -> RowButton(stringResource(R.string.upd_install), onClick = { Updater.openConfirm() }, primary = true)
+                        is Updater.State.Failed -> RowButton(stringResource(R.string.upd_again), onClick = { Updater.update() }, primary = true)
                         else -> {}
                     }
+                    RowButton(stringResource(R.string.upd_later), onClick = { Updater.later() })
                 }
             }
         }
