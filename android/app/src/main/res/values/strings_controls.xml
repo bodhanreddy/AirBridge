@@ -20,4 +20,5 @@
     <string name="theme_system">Same as the phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="setup_turn_off_hint">To turn something off again, tap its ticked row and switch it off on Android\'s page.</string>
 </resources>
