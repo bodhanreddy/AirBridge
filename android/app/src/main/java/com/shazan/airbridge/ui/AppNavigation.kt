@@ -1,5 +1,6 @@
 package com.shazan.airbridge.ui
 
+import com.shazan.airbridge.ui.settings.BubbleRefreshOnGrant
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -88,6 +89,7 @@ internal fun AirBridgeRoot() {
     val pending by NearbyTransport.pending.collectAsState()
     val progress by ConnectionHub.pairing.collectAsState()
     val resumeTick = rememberResumeTick()
+    BubbleRefreshOnGrant()
 
     var screen by rememberSaveable { mutableStateOf(if (PairStore.isEmpty()) Screen.ADD else Screen.DEVICES) }
     // Where the computer guide was opened from (Settings or the setup screen), so Back returns there.

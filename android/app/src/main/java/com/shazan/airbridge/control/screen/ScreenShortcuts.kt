@@ -168,7 +168,7 @@ fun ShortcutRail(items: List<Shortcut>, width: Dp, enabled: Boolean, onAction: (
         val pad = 8.dp
         val each = (maxHeight - pad * 2 - gap * (items.size - 1)) / items.size
         val fits = each >= 44.dp
-        if (!fits && width >= 96.dp) {
+        if (!fits && width >= 104.dp) {
             // Too short for one column (keyboard open): two columns of icons, everything in reach.
             val rows = items.chunked(2)
             val small = 4.dp

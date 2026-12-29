@@ -49,6 +49,15 @@ internal fun ClipboardScreen(onBack: () -> Unit) {
     }
 }
 
+/** Back from the overlay settings (here or from the setup guide) with it granted: show the bubble now. */
+@Composable
+internal fun BubbleRefreshOnGrant() {
+    val ctx = LocalContext.current
+    val resumeTick = rememberResumeTick()
+    val hasOverlay = remember(resumeTick) { Settings.canDrawOverlays(ctx) }
+    LaunchedEffect(hasOverlay) { if (hasOverlay && AirBridgeService.isRunning) AirBridgeService.start(ctx, AirBridgeService.ACTION_REFRESH_BUBBLE) }
+}
+
 /**
  * Phone → computer clipboard sync (§5): the automatic switch, a warning when the overlay permission it relies on is
  * missing, the floating bubble, and a low-key hint for ROMs (vivo, Xiaomi, …) that also gate background pop-ups.
@@ -62,8 +71,6 @@ internal fun ClipboardSettingsRows() {
     var bubble by remember { mutableStateOf(prefs.getBoolean(FloatingBubble.PREF_ENABLED, true)) }
     val resumeTick = rememberResumeTick()
     val hasOverlay = remember(resumeTick) { Settings.canDrawOverlays(ctx) }
-    // Back from the overlay settings with it granted: show the bubble now.
-    LaunchedEffect(hasOverlay) { if (hasOverlay && AirBridgeService.isRunning) AirBridgeService.start(ctx, AirBridgeService.ACTION_REFRESH_BUBBLE) }
 
     fun open(intent: Intent) {
         try { ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

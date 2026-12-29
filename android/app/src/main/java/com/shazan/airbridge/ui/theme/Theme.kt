@@ -1,5 +1,7 @@
 package com.shazan.airbridge.ui.theme
 
+import android.os.Build
+import androidx.compose.material3.LocalContentColor
 import android.app.Activity
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -110,7 +112,7 @@ fun AirBridgeTheme(content: @Composable () -> Unit) {
 @Composable
 fun AlwaysDark(content: @Composable () -> Unit) {
     SystemBarIcons(true)
-    CompositionLocalProvider(LocalStatusColors provides statusColors(DarkDesk)) {
+    CompositionLocalProvider(LocalStatusColors provides statusColors(DarkDesk), LocalContentColor provides DarkDesk.ink) {
         MaterialTheme(colorScheme = remember { scheme(DarkDesk, true) }, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes, content = content)
     }
 }
@@ -134,6 +136,8 @@ fun themedEdgeToEdge(activity: ComponentActivity) {
     fun dark(res: Resources) = ThemeSetting.isDark(activity, res.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
     val style = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT, ::dark)
     activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    // No scrim behind three-button navigation: the tab bar paints that area itself.
+    if (Build.VERSION.SDK_INT >= 29) activity.window.isNavigationBarContrastEnforced = false
     val bg = if (dark(activity.resources)) DarkDesk.bg else LightDesk.bg
     activity.window.setBackgroundDrawable(ColorDrawable(bg.toArgb()))
 }
