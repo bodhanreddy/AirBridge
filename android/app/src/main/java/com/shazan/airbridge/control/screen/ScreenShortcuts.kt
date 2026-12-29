@@ -1,5 +1,6 @@
 package com.shazan.airbridge.control.screen
 
+import androidx.compose.foundation.border
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
@@ -167,7 +168,22 @@ fun ShortcutRail(items: List<Shortcut>, width: Dp, enabled: Boolean, onAction: (
         val pad = 8.dp
         val each = (maxHeight - pad * 2 - gap * (items.size - 1)) / items.size
         val fits = each >= 44.dp
-        Column(
+        if (!fits && width >= 104.dp) {
+            // Too short for one column (keyboard open): two columns of icons, everything in reach.
+            val rows = items.chunked(2)
+            val small = 4.dp
+            val h = ((maxHeight - small * (rows.size - 1)) / rows.size).coerceIn(36.dp, 44.dp)
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(small, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                for (row in rows) Row(horizontalArrangement = Arrangement.spacedBy(small)) {
+                    for (s in row) ShortcutTile(s, enabled || s.action == KEYBOARD_TOGGLE, onAction, Modifier.width(44.dp).height(h), compact = true, on = s.action in active, label = false)
+                    if (row.size == 1) Spacer(Modifier.width(44.dp))
+                }
+            }
+        } else Column(
             Modifier.fillMaxSize().then(if (fits) Modifier else Modifier.verticalScroll(rememberScrollState()))
                 .padding(vertical = pad, horizontal = 6.dp),
             verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
@@ -195,19 +211,20 @@ fun ShortcutStrip(items: List<Shortcut>, enabled: Boolean, onAction: (String) ->
  * and a pressed fill; works with other fingers on the mirror.
  */
 @Composable
-private fun ShortcutTile(s: Shortcut, enabled: Boolean, onAction: (String) -> Unit, modifier: Modifier, compact: Boolean = false, on: Boolean = false) {
+private fun ShortcutTile(s: Shortcut, enabled: Boolean, onAction: (String) -> Unit, modifier: Modifier, compact: Boolean = false, on: Boolean = false, label: Boolean = true) {
     val view = LocalView.current
     val context = LocalContext.current
     val noMotion = remember { reducedMotion(context) }
     val fire by rememberUpdatedState { if (enabled) onAction(s.action) }
     var pressed by remember { mutableStateOf(false) }
     val bg by animateColorAsState(
-        when { pressed -> Tp.TilePressed; on -> Tp.Accent.copy(alpha = 0.22f); else -> Tp.Tile },
+        when { pressed -> Tp.TilePressed; on -> Tp.Foreground; else -> Tp.Tile },
         if (noMotion) snap() else tween(90), label = "tile",
     )
-    val fg: Color = when { !enabled -> Tp.MutedForeground.copy(alpha = 0.5f); on -> Tp.Accent; else -> Tp.Foreground }
+    val fg: Color = when { !enabled -> Tp.MutedForeground.copy(alpha = 0.5f); on && !pressed -> Tp.Background; else -> Tp.Foreground }
     Column(
-        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(bg)
+        modifier.heightIn(min = if (label) 44.dp else 36.dp).clip(RoundedCornerShape(Tp.ControlRadius)).background(bg)
+            .border(1.dp, if (on) Tp.Foreground else Tp.Line, RoundedCornerShape(Tp.ControlRadius))
             .semantics(mergeDescendants = true) {
                 role = if (s.action == KEYBOARD_TOGGLE) Role.Switch else Role.Button
                 contentDescription = s.description
@@ -223,13 +240,13 @@ private fun ShortcutTile(s: Shortcut, enabled: Boolean, onAction: (String) -> Un
                     pressed = false
                 }
             }
-            .padding(vertical = if (compact) 4.dp else 8.dp, horizontal = 4.dp),
+            .padding(vertical = if (!label) 0.dp else if (compact) 4.dp else 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(s.icon, contentDescription = null, tint = fg, modifier = Modifier.size(if (compact) 20.dp else 22.dp))
         if (!compact) Spacer(Modifier.height(4.dp))
-        Text(s.label, color = if (enabled) Tp.MutedForeground else fg, fontSize = 11.sp, lineHeight = 13.sp,
+        if (label) Text(s.label, color = fg, fontSize = 11.sp, lineHeight = 13.sp,
             maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
     }
 }

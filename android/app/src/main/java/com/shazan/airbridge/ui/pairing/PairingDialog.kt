@@ -99,7 +99,7 @@ internal fun PairingDialog(p: PairProgress, onConfirm: () -> Unit, onCancel: () 
                 }
             }
         },
-        confirmButton = { if (p.stage == PairStage.CONFIRM) TextButton(onClick = onConfirm) { Text(stringResource(R.string.confirm)) } },
+        confirmButton = { if (p.stage == PairStage.CONFIRM) com.shazan.airbridge.ui.theme.RowButton(stringResource(R.string.confirm), onClick = onConfirm, primary = true) },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
 }

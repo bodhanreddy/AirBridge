@@ -90,6 +90,11 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun QrScannerScreen(onCancel: () -> Unit, onPair: (String) -> Boolean) {
+    com.shazan.airbridge.ui.theme.AlwaysDark { Scanner(onCancel, onPair) }
+}
+
+@Composable
+private fun Scanner(onCancel: () -> Unit, onPair: (String) -> Boolean) {
     BackHandler(onBack = onCancel)
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current

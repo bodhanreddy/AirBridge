@@ -1,5 +1,7 @@
 package com.shazan.airbridge.ui.settings
 
+import com.shazan.airbridge.ui.theme.RowButton
+import com.shazan.airbridge.ui.theme.AbGroup
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -57,7 +59,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shazan.airbridge.R
 import com.shazan.airbridge.phone.PhoneRelay
 import com.shazan.airbridge.phone.PhoneRelaySettings
-import com.shazan.airbridge.ui.theme.AbCard
 import com.shazan.airbridge.ui.theme.AbScaffold
 import com.shazan.airbridge.ui.theme.Dimens
 import com.shazan.airbridge.ui.theme.InfoRow
@@ -141,7 +142,7 @@ fun PhoneNotifsSection() {
     if (showBlocks) BlockedNotifsDialog(onDismiss = { showBlocks = false })
 
     SectionHeader(stringResource(R.string.pn_section))
-    AbCard {
+    AbGroup {
         SwitchRow(
             stringResource(R.string.pn_notifs_title),
             stringResource(R.string.pn_notifs_sub),
@@ -163,9 +164,7 @@ fun PhoneNotifsSection() {
                 subtitle = stringResource(R.string.pn_access_off_sub, listenerName),
                 trailing = {
                     Column(horizontalAlignment = Alignment.End) {
-                        TextButton(onClick = { openSafely(ctx, PhoneRelaySettings.accessIntent(ctx)) }, modifier = Modifier.height(Dimens.touch)) {
-                            Text(stringResource(R.string.allow))
-                        }
+                        RowButton(stringResource(R.string.allow), onClick = { openSafely(ctx, PhoneRelaySettings.accessIntent(ctx)) })
                         TextButton(onClick = { openSafely(ctx, appInfoIntent(ctx)) }, modifier = Modifier.height(Dimens.touch)) {
                             Text(stringResource(R.string.pn_app_info))
                         }
@@ -180,7 +179,7 @@ fun PhoneNotifsSection() {
                 subtitle = if (muted.isEmpty()) stringResource(R.string.pn_apps_all)
                 else pluralStringResource(R.plurals.pn_apps_muted, muted.size, muted.size),
                 trailing = {
-                    TextButton(onClick = { showApps = true }, modifier = Modifier.height(Dimens.touch)) { Text(stringResource(R.string.open)) }
+                    RowButton(stringResource(R.string.open), onClick = { showApps = true })
                 },
             )
         }
@@ -190,7 +189,7 @@ fun PhoneNotifsSection() {
                 title = stringResource(R.string.pn_block_title),
                 subtitle = if (blocks.isEmpty()) stringResource(R.string.pn_block_none) else stringResource(R.string.pn_block_count, blocks.size),
                 trailing = {
-                    TextButton(onClick = { showBlocks = true }, modifier = Modifier.height(Dimens.touch)) { Text(stringResource(R.string.open)) }
+                    RowButton(stringResource(R.string.open), onClick = { showBlocks = true })
                 },
             )
         }
@@ -210,9 +209,7 @@ fun PhoneNotifsSection() {
                 title = stringResource(R.string.pn_calls_limited_title),
                 subtitle = stringResource(R.string.pn_calls_limited_sub),
                 trailing = {
-                    TextButton(onClick = { openSafely(ctx, appInfoIntent(ctx)) }, modifier = Modifier.height(Dimens.touch)) {
-                        Text(stringResource(R.string.allow))
-                    }
+                    RowButton(stringResource(R.string.allow), onClick = { openSafely(ctx, appInfoIntent(ctx)) })
                 },
             )
         }
@@ -222,9 +219,7 @@ fun PhoneNotifsSection() {
                 title = stringResource(R.string.ce_number_title),
                 subtitle = stringResource(R.string.ce_number_sub),
                 trailing = {
-                    TextButton(onClick = { numberLauncher.launch(PhoneRelaySettings.CALL_LOG_PERMISSIONS) }, modifier = Modifier.height(Dimens.touch)) {
-                        Text(stringResource(R.string.allow))
-                    }
+                    RowButton(stringResource(R.string.allow), onClick = { numberLauncher.launch(PhoneRelaySettings.CALL_LOG_PERMISSIONS) })
                 },
             )
         }

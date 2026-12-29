@@ -1,5 +1,8 @@
 package com.shazan.airbridge.ui.files
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
@@ -75,7 +78,6 @@ import com.shazan.airbridge.ui.theme.AbScaffold
 import com.shazan.airbridge.ui.theme.AbTheme
 import com.shazan.airbridge.ui.theme.Dimens
 import com.shazan.airbridge.ui.theme.EmptyState
-import com.shazan.airbridge.ui.theme.LocalBarRoom
 import com.shazan.airbridge.ui.theme.SecondaryButton
 import com.shazan.airbridge.ui.theme.SectionHeader
 import kotlinx.coroutines.Dispatchers
@@ -111,14 +113,11 @@ internal fun FilesScreen(onBack: () -> Unit) {
         )
     }
 
-    AbScaffold(title = stringResource(R.string.files)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBarRoom.current), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+    AbScaffold(title = stringResource(R.string.transfers)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Dimens.md)) {
             // What has arrived is in the list below.
             val now = transfers.values.filter { it.received == null }.sortedBy { it.key }
-            if (now.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.transfers)) }
-                items(now, key = { "xfer:" + it.key }) { TransferCard(it) }
-            }
+            items(now, key = { "xfer:" + it.key }) { TransferCard(it, flat = true) }
             item { SectionHeader(stringResource(R.string.files_received)) }
             val list = files
             if (list != null && list.isEmpty()) item {
@@ -144,12 +143,13 @@ private fun FileRow(f: ReceivedList.Entry, modifier: Modifier, onOpen: () -> Uni
         val on = DateUtils.formatDateTime(ctx, f.at, if (DateUtils.isToday(f.at)) DateUtils.FORMAT_SHOW_TIME else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
         listOfNotNull(f.from?.let { ctx.getString(R.string.files_from, it) }, Formatter.formatShortFileSize(ctx, f.size), on).joinToString(" · ")
     }
-    AbCard(modifier, onClick = onOpen) {
-        Row(Modifier.heightIn(min = 68.dp).padding(start = Dimens.md, top = Dimens.sm, bottom = Dimens.sm, end = Dimens.xs), verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(Modifier.heightIn(min = 64.dp).padding(vertical = Dimens.sm), verticalAlignment = Alignment.CenterVertically) {
             Preview(f)
             Spacer(Modifier.width(Dimens.md))
             Column(Modifier.weight(1f)) {
-                Text(f.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                Text(f.name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
                 Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Box {

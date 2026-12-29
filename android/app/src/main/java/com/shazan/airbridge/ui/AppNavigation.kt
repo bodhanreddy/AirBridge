@@ -1,5 +1,6 @@
 package com.shazan.airbridge.ui
 
+import com.shazan.airbridge.ui.settings.BubbleRefreshOnGrant
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -9,8 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Spacer
@@ -32,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +56,7 @@ import com.shazan.airbridge.ui.common.rememberResumeTick
 import com.shazan.airbridge.ui.common.toast
 import com.shazan.airbridge.ui.devices.DevicesScreen
 import com.shazan.airbridge.ui.files.FilesScreen
+import com.shazan.airbridge.ui.settings.ClipboardScreen
 import com.shazan.airbridge.ui.pairing.AddDeviceScreen
 import com.shazan.airbridge.ui.pairing.DigitsText
 import com.shazan.airbridge.ui.pairing.PairingDialog
@@ -65,13 +66,10 @@ import com.shazan.airbridge.ui.settings.SettingsScreen
 import com.shazan.airbridge.ui.settings.SetupScreen
 import com.shazan.airbridge.ui.theme.AbTheme
 import com.shazan.airbridge.ui.theme.Dimens
-import com.shazan.airbridge.ui.theme.LocalBarRoom
 import com.shazan.airbridge.ui.theme.LocalPageShown
-import com.shazan.airbridge.ui.theme.behindGlass
-import com.shazan.airbridge.ui.theme.rememberGlassPage
 import kotlinx.coroutines.launch
 
-internal enum class Screen { DEVICES, FILES, ADD, SCANNER, SETTINGS, SETUP, AUTO_GUIDE, LINK_DEBUG }
+internal enum class Screen { DEVICES, FILES, CLIPBOARD, ADD, SCANNER, SETTINGS, SETUP, AUTO_GUIDE, LINK_DEBUG }
 /** A finished pairing attempt that failed, shown until dismissed. */
 private data class PairError(val message: String)
 private fun pairFailText(ctx: Context, reason: String, name: String): String = when (reason) {
@@ -91,6 +89,7 @@ internal fun AirBridgeRoot() {
     val pending by NearbyTransport.pending.collectAsState()
     val progress by ConnectionHub.pairing.collectAsState()
     val resumeTick = rememberResumeTick()
+    BubbleRefreshOnGrant()
 
     var screen by rememberSaveable { mutableStateOf(if (PairStore.isEmpty()) Screen.ADD else Screen.DEVICES) }
     // Where the computer guide was opened from (Settings or the setup screen), so Back returns there.
@@ -156,7 +155,7 @@ internal fun AirBridgeRoot() {
         }
     }
     LaunchedEffect(paired.isEmpty()) {
-        if (paired.isEmpty() && screen == Screen.DEVICES) screen = Screen.ADD
+        if (paired.isEmpty() && (screen == Screen.DEVICES || screen == Screen.FILES || screen == Screen.CLIPBOARD)) screen = Screen.ADD
     }
 
     fun startPair(name: String, plat: String, host: String, port: Int, id: String?, mode: PairMode) {
@@ -224,10 +223,10 @@ internal fun AirBridgeRoot() {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                com.shazan.airbridge.ui.theme.RowButton(stringResource(R.string.pair), primary = true, onClick = {
                     AirBridgeService.startForUser(ctx)
                     NearbyTransport.confirm(p.endpointId, true)
-                }) { Text(stringResource(R.string.pair)) }
+                })
             },
             dismissButton = { TextButton(onClick = { NearbyTransport.confirm(p.endpointId, false) }) { Text(stringResource(R.string.reject)) } },
         )
@@ -243,9 +242,12 @@ internal fun AirBridgeRoot() {
                     screen = Screen.ADD
                 }
             },
+            onAdd = { screen = Screen.ADD },
         )
 
         Screen.FILES -> FilesScreen(onBack = { screen = Screen.DEVICES })
+
+        Screen.CLIPBOARD -> ClipboardScreen(onBack = { screen = Screen.DEVICES })
 
         Screen.SETTINGS -> SettingsScreen(
             tab = paired.isNotEmpty(),
@@ -280,19 +282,17 @@ internal fun AirBridgeRoot() {
     // A tab that was opened stays there, only not shown: going back to it costs nothing.
     val opened = remember { androidx.compose.runtime.mutableStateListOf<Screen>() }
     if (screen !in opened) opened += screen
-    val page = rememberGlassPage()
-    Box(Modifier.fillMaxSize()) {
-        // The pages run on under the glass; LocalBarRoom lets their last line be scrolled clear of it.
-        val room = TAB_BAR_ROOM + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        Box(Modifier.fillMaxSize().behindGlass(page, MaterialTheme.colorScheme.background).consumeWindowInsets(WindowInsets.navigationBars)) {
+    Column(Modifier.fillMaxSize()) {
+        // The bar takes the navigation-bar inset itself, so the pages above it must not add it again.
+        Box(Modifier.fillMaxWidth().weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) {
             for (tab in opened) androidx.compose.runtime.key(tab) {
-                CompositionLocalProvider(LocalBarRoom provides room, LocalPageShown provides (tab == screen)) {
+                CompositionLocalProvider(LocalPageShown provides (tab == screen)) {
                     Box(Modifier.fillMaxSize().layout { m, c -> val p = m.measure(c); layout(p.width, p.height) { if (tab == screen) p.place(0, 0) } }) {
                         kept.SaveableStateProvider(tab.name) { Page(tab) }
                     }
                 }
             }
         }
-        TabBar(page, screen, Modifier.align(Alignment.BottomCenter), onPick = { screen = it }, onAdd = { screen = Screen.ADD })
+        TabBar(screen, onPick = { screen = it })
     }
 }

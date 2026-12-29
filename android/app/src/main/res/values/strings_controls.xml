@@ -9,7 +9,15 @@
     <string name="ctl_start">Start</string>
     <string name="ctl_files_block">Don\'t allow files</string>
     <string name="ctl_files_allow">Allow files</string>
-    <string name="xf_files_off">Files are turned off for %1$s. Allow them from its menu on the Devices screen.</string>
+    <string name="xf_files_off">Files are turned off for %1$s. Allow them from its menu on the Desk screen.</string>
     <string name="xf_denied">%1$s doesn\'t accept files from this phone</string>
     <string name="ctl_send_files">Send files</string>
+    <string name="desk">Desk</string>
+    <string name="desk_connected_wifi">Connected over Wi-Fi</string>
+    <string name="desk_connected_nearby">Connected over Nearby</string>
+    <string name="desk_airweb_sub">For a device without AirBridge</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">Same as the phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>
