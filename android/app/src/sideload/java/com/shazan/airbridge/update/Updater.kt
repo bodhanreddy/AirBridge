@@ -1,6 +1,7 @@
 package com.shazan.airbridge.update
 
 import android.app.PendingIntent
+import androidx.core.app.NotificationCompat
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -13,6 +14,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import com.shazan.airbridge.BuildConfig
 import com.shazan.airbridge.R
+import com.shazan.airbridge.app.Notifs
 import com.shazan.airbridge.connection.ConnectionHub
 import com.shazan.airbridge.transfer.TransferLocks
 import java.io.File
@@ -61,6 +63,8 @@ object Updater {
     private var lookedAt = 0L
     /** The build the user said "Not now" to: not offered again until the next start. */
     private var dismissed = 0
+    /** "Update" was tapped before Android allowed installs: carry on when the user comes back with it allowed. */
+    private var wantInstall = false
 
     /** The switch in Settings. Off also takes a card that is showing away. */
     var on: Boolean
@@ -69,6 +73,11 @@ object Updater {
             prefs.edit().putBoolean(PREF, v).apply()
             if (v) { dismissed = 0; lookedAt = 0; look() } else if (_state.value !is State.Installing) later()
         }
+
+    /** The card's screen is in front again. */
+    fun resume() {
+        if (wantInstall && ctx.packageManager.canRequestPackageInstalls()) update() else look()
+    }
 
     /** Each time the app is opened. Quiet when there is nothing new or no internet. */
     fun look() {
@@ -89,6 +98,8 @@ object Updater {
     @Synchronized
     fun later() {
         job?.cancel()
+        wantInstall = false
+        Notifs.cancel(Notifs.ID_UPDATE)
         if (_state.value is State.Confirm) abandon()
         confirm = null
         dismissed = found?.build ?: 0
@@ -98,13 +109,16 @@ object Updater {
     fun update() {
         var r = found ?: return
         if (!ctx.packageManager.canRequestPackageInstalls()) {
+            wantInstall = true
             ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${ctx.packageName}".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return
         }
+        wantInstall = false
         if (job?.isActive == true) return
         val again = _state.value is State.Failed
         val previous = job
         job = scope.launch {
+            var installing = false // past the download, a failure is not the network's
             try {
                 previous?.join() // a cancelled download may still be writing the same file
                 // "Try again": the release may have been replaced since we looked.
@@ -123,6 +137,7 @@ object Updater {
                 if (busy()) return@launch // something may have started during the download
                 show(State.Installing(r.build.toString()))
                 ensureActive()
+                installing = true
                 install(file)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) {
@@ -130,6 +145,7 @@ object Updater {
                 val why = when {
                     e is WrongFile -> R.string.upd_wrong
                     e.message?.contains("ENOSPC") == true -> R.string.upd_no_room
+                    installing -> R.string.upd_no_install
                     else -> R.string.upd_no_net
                 }
                 synchronized(this@Updater) { if (isActive) fail(ctx.getString(why)) }
@@ -150,6 +166,17 @@ object Updater {
     /** Opens Android's confirmation screen (again). */
     fun openConfirm() {
         confirm?.let { ctx.startActivity(Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    /** Android won't show its screen for an app in the background, so a notification can open it. */
+    private fun notifyConfirm(screen: Intent) {
+        val open = PendingIntent.getActivity(ctx, Notifs.ID_UPDATE, Intent(screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        Notifs.notify(Notifs.ID_UPDATE, NotificationCompat.Builder(ctx, Notifs.CH_RESULT)
+            .setSmallIcon(R.drawable.ic_stat_name)
+            .setContentTitle(ctx.getString(R.string.upd_ready, found?.build?.toString() ?: ""))
+            .setContentText(ctx.getString(R.string.upd_install))
+            .setContentIntent(open).setAutoCancel(true).build())
     }
 
     private class WrongFile : Exception()
@@ -195,11 +222,13 @@ object Updater {
     }
 
     internal fun answer(i: Intent) {
+        Notifs.cancel(Notifs.ID_UPDATE)
         when (val code = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 confirm = IntentCompat.getParcelableExtra(i, Intent.EXTRA_INTENT, Intent::class.java)
                 if (confirm != null) _state.value = State.Confirm(found?.build?.toString() ?: "")
-                openConfirm() // Android drops this if the app is in the background; the card's button still works
+                confirm?.let { notifyConfirm(it) }
+                openConfirm() // Android drops this if the app is in the background; the notification and the card still work
             }
             PackageInstaller.STATUS_SUCCESS -> File(ctx.cacheDir, "update.apk").delete()
             PackageInstaller.STATUS_FAILURE_ABORTED -> found?.let { if (it.build != dismissed) _state.value = State.Ready(it.build.toString(), it.size) }

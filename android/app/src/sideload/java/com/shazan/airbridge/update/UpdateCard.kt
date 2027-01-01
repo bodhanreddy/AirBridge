@@ -31,7 +31,7 @@ import com.shazan.airbridge.ui.theme.SwitchRow
 /** "AirBridge 21 is ready", on top of the devices; nothing at all when there is nothing new. */
 @Composable
 internal fun UpdateCard() {
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { Updater.look() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { Updater.resume() }
     val ctx = LocalContext.current
     val state by Updater.state.collectAsState()
     var last by remember { mutableStateOf(state) }

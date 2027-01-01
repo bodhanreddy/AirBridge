@@ -281,13 +281,17 @@ internal fun SetupScreen(onBack: () -> Unit, onOpenGuide: () -> Unit) {
         },
     ) {
         Crossfade(targetState = step, label = "setup", modifier = Modifier.fillMaxSize()) { s ->
-            if (s == null) Overview(tick, autoOk) { only -> steps = listOf(only); index = 0 } else StepContent(s, index, steps.size)
+            if (s == null) Overview(tick, autoOk,
+                // An app can't take its own access away: a ticked row opens Android's page, where the user can.
+                onTurnOff = { intent -> try { ctx.startActivity(intent) } catch (_: Exception) {} },
+                onPick = { only -> steps = listOf(only); index = 0 },
+            ) else StepContent(s, index, steps.size)
         }
     }
 }
 
 @Composable
-private fun Overview(tick: Int, autoOk: Boolean, onPick: (SetupStep) -> Unit) {
+private fun Overview(tick: Int, autoOk: Boolean, onTurnOff: (Intent) -> Unit, onPick: (SetupStep) -> Unit) {
     val ctx = LocalContext.current
     val quickReady = remember(tick) { PermissionPlan.runtimeMissing(ctx).isEmpty() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -295,14 +299,19 @@ private fun Overview(tick: Int, autoOk: Boolean, onPick: (SetupStep) -> Unit) {
         Text(stringResource(R.string.setup_sheet_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(Dimens.sm))
         Text(stringResource(R.string.setup_sheet_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Dimens.sm))
+        Text(stringResource(R.string.setup_turn_off_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(Dimens.lg))
         AbCard {
             ChecklistRow(1, stringResource(R.string.setup_quick_title), stringResource(R.string.setup_quick_why), quickReady,
-                onClick = if (quickReady) null else ({ onPick(SetupStep.Quick) }))
+                onClick = {
+                    if (quickReady) onTurnOff(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+                    else onPick(SetupStep.Quick)
+                })
             PermissionPlan.pages.forEachIndexed { i, p ->
                 RowDivider()
                 val ok = remember(tick) { p.granted(ctx) }
-                ChecklistRow(i + 2, stringResource(p.title), stringResource(p.why), ok, onClick = if (ok) null else ({ onPick(SetupStep.Settings(p)) }))
+                ChecklistRow(i + 2, stringResource(p.title), stringResource(p.why), ok, onClick = { if (ok) onTurnOff(p.intent(ctx)) else onPick(SetupStep.Settings(p)) })
             }
             RowDivider()
             ChecklistRow(PermissionPlan.pages.size + 2, stringResource(R.string.setup_auto_title), stringResource(R.string.setup_auto_short), autoOk,
@@ -334,7 +343,7 @@ private fun ChecklistRow(number: Int, title: String, why: String, done: Boolean,
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        // A step still to do opens on its own: tap it to do just this one.
+        // Tap to do just this step, or, once done, to turn it off again.
         if (onClick != null) {
             Spacer(Modifier.width(Dimens.sm))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

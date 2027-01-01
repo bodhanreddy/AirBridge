@@ -25,6 +25,7 @@ object Notifs {
     const val ID_NEARBY_REQUEST = 2
     const val ID_CONTROL_UNAVAILABLE = 3
     const val ID_CALIBRATION = 4
+    const val ID_UPDATE = 5
 
     fun init(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
